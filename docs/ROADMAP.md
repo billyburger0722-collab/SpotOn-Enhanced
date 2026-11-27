@@ -45,3 +45,9 @@ Implemented local owner confirmation and explicit metadata-only service discover
 ### 0.4.0 bounded unknown-value reads
 
 Implemented explicit off-dog six-read test, preserving unknown semantics. Next milestone: inspect private hardware output and identify meanings from reliable evidence; do not enable corrections or infer telemetry from byte shape alone.
+
+### Post-0.4.0 evidence review
+
+- Completed: owner-run discovery, 11-service inventory, six successful reads; observed serial/address correlations and candidate software format recorded without personal data.
+- Added: offline decoder with synthetic tests; current compatibility matrix and unsent vendor protocol request.
+- Next: obtain a justified read-only telemetry mapping before expanding hardware tests. No new read target selected solely from property flags. User need not run another scan now.

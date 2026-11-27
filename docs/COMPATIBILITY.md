@@ -1,7 +1,7 @@
 # Compatibility and protocol evidence
 
-Reviewed 2026-11-27. **No physical SpotOn collar has been tested.**
-Implemented means code exists and mock tests pass, not hardware compatibility.
+Reviewed 2026-11-27. **Owner-run tests on one Omni have succeeded for discovery, connection, service enumeration and six device-information reads.**
+See [protocol evidence](OMNI-PROTOCOL-EVIDENCE.md). Other models, telemetry and containment continuity are unverified. Historical release sections below describe their original validation boundary.
 
 | Capability | Implementation / evidence | Status |
 |---|---|---|
@@ -9,15 +9,15 @@ Implemented means code exists and mock tests pass, not hardware compatibility.
 | Cloud battery and last update | Original HA sensors retained | Existing; not live-tested |
 | Cloud location history | New example uses HA recorder and map history | Configuration example; requires local setup |
 | BLE discovery | Browser chooser; name prefixes are hints, optional all-device chooser | Implemented; identity unverified |
-| BLE connection | Explicit off-dog acknowledgement, timeout, disconnect | Implemented; hardware unverified |
+| BLE connection | Explicit off-dog acknowledgement, timeout, disconnect | Owner report confirms one Omni connection; containment continuity unverified |
 | BLE battery | Only standard 0x180F / 0x2A19 read | Implemented conditionally; SpotOn support unknown |
-| BLE RSSI / raw advertising / full service inventory | Not exposed by this companion | Not implemented |
+| BLE RSSI / raw advertising / full service inventory | Android collector and GATT inventory | Owner-run reports received; 11 services enumerated |
 | Local GPS coordinates | No supported vendor read contract established | Unavailable |
 | Local fence state | No supported read protocol established | Unknown; never infer from BLE connection |
 | Dedicated alert / warning tones | No verified command UUID/payload/authentication | Disabled |
 | Vibration / correction | No verified safe command protocol | Disabled |
 | Recall / manual feedback with fence active, no subscription | Current vendor material places these in cellular features | Unsupported by evidence; disabled |
-| Standalone Android collector | Scan-only Android 12+ research app; see OMNI-IDENTIFICATION.md | Build validation tracked in TESTING.md; hardware unverified |
+| Standalone Android research app | Reader 0.4.0: scan, owner confirmation, inventory, six allowlisted reads | Six reads succeeded on one owner-confirmed Omni; meanings bounded by evidence |
 | LoRa tracking | Separate GNSS tracker + receiver concept | Not implemented; independent of SpotOn |
 
 ## Model and platform matrix
@@ -59,7 +59,7 @@ OS/vendor pairing process only; never extract keys or tokens from the official a
 
 Keep private model/firmware notes in ignored private/. Do not publish captures,
 serials, names, addresses or location. Inspect only documented read services.
-This release cannot enumerate proprietary services because none are allowlisted.
+Android releases now enumerate service metadata and allow six explicit device-information reads. Other custom reads and all commands remain outside the allowlist.
 No active-fence command experiment is justified by the evidence so far.
 
 ## Android 0.2.2 device details
@@ -73,3 +73,7 @@ Android 12+ connection and service enumeration implemented, not verified on Omni
 ## 0.4.0 read experiment
 
 The six read-only characteristics of observed service 10ad0000-57a7-4e61-9b8c-811bc53f72fd are explicit experimental targets, not known telemetry. No verified battery/GPS/fence/control mapping. Exact properties must remain 0x02. Android may initiate authentication internally; the app stops on reported bonding or any read error and never requests a bond itself.
+
+## Current evidence after owner tests
+
+Serial and address correlate on one device; software-version parsing is tentative. App version is distinct from collar software. No further service read has a verified semantic contract. See OMNI-PROTOCOL-EVIDENCE.md and the unsent VENDOR-PROTOCOL-REQUEST.md.

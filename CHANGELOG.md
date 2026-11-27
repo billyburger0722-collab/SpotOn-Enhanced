@@ -57,3 +57,9 @@
 ## 0.4.0 controlled read experiment
 
 Separate SpotOn Reader app adds an explicit six-characteristic read allowlist under the observed 10ad service. Exact READ-only properties required; one pending read, 5-second per-read timeout, 50-second total limit; stop on errors, bonding, background or cancellation. No writes or subscriptions. Unknown results reviewed before export. Preserve the pre-test scan summary to avoid misleading zero-device headers.
+
+## Unreleased — protocol evidence review
+
+- Record owner-run Omni successes and bounded device-information interpretations; correct stale compatibility claims.
+- Add offline decoder and synthetic tests, without expanding collar reads.
+- Document remaining service investigation and an unsent vendor protocol request. No new APK or verified GPS/battery/control feature.
