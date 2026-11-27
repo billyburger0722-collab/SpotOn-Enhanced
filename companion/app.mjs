@@ -54,4 +54,3 @@ byId("export").addEventListener("click", () => {
 });
 window.addEventListener("pagehide", () => diagnostics.disconnect());
 render();
-

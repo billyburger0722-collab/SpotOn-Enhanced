@@ -13,4 +13,3 @@
   Android/LoRa evaluation, security guidance and off-dog testing procedure.
 - Desktop Chrome layout smoke-tested; collar, Android hardware and full HA
   runtime unverified. GPS and all audible/correction controls remain unavailable.
-

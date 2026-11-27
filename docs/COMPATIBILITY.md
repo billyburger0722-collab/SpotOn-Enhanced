@@ -61,4 +61,3 @@ Keep private model/firmware notes in ignored private/. Do not publish captures,
 serials, names, addresses or location. Inspect only documented read services.
 This release cannot enumerate proprietary services because none are allowlisted.
 No active-fence command experiment is justified by the evidence so far.
-

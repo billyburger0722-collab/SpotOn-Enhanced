@@ -33,4 +33,3 @@ Branch: development/safe-bluetooth-foundation. Main and upstream license preserv
 
 Release gate: automated checks pass, private fixture audit, cloud regressions,
 dated hardware evidence for each claimed capability. Merge/release is later work.
-

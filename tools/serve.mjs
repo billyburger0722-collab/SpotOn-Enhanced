@@ -46,4 +46,3 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   server.on("error", () => { console.error("Unable to start local server on port 8787."); process.exitCode = 1; });
   server.listen(8787, "127.0.0.1", () => console.log("Companion: http://127.0.0.1:8787"));
 }
-

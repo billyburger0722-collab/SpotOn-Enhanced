@@ -66,4 +66,3 @@ Python was invoked from the installed Python314 directory.
 | Sanitized evidence / result | Pending |
 
 Release requires actual model-specific records and HA regression validation.
-

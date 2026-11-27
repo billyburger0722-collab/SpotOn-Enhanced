@@ -27,4 +27,3 @@ test("local server restricts assets, methods, host and origin", async t => {
   assert.equal(status, 403);
   assert.match((await fetch(base + "/app.mjs")).headers.get("content-type"), /javascript/);
 });
-

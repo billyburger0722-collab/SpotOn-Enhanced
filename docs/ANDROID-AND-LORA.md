@@ -47,4 +47,3 @@ current firmware encryption and authentication options before deployment.
 
 Sources: [Meshtastic privacy configuration](https://meshtastic.org/docs/configuration/tips/),
 [encryption](https://meshtastic.org/docs/overview/encryption/).
-

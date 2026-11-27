@@ -182,4 +182,3 @@ test("battery timeout releases connection without retry", async () => {
   assert.match(f.diagnostics.report().error, /timed out/);
   assert.equal(f.diagnostics.busy, false);
 });
-

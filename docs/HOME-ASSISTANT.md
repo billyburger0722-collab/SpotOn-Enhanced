@@ -29,4 +29,3 @@ reports its actual session connection and never infers fence safety.
 
 Sources: [HA map history](https://www.home-assistant.io/dashboards/map/),
 [HA recorder](https://www.home-assistant.io/integrations/recorder/).
-

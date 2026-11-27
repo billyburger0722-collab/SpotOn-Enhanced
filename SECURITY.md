@@ -31,4 +31,3 @@ model-specific side effects have not been excluded.
 
 Report vulnerabilities privately to the repository owner through an available
 private channel; do not include credentials or precise location in public issues.
-
