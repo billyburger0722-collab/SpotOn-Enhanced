@@ -32,3 +32,12 @@
   was established from public sources; owner-attributed bench evidence is required.
 - Added seven JVM heuristic tests, Android CI build/lint and a local safety-policy
   check. Physical Android and collar tests are still pending.
+
+## 0.2.1-research — explicit report sharing
+
+- Added prominent Android Copy, Share and Save-as-text buttons with report preview.
+- Added useful empty/partial session reports and bounded candidate summaries.
+- Added browser Copy/Share/text download, with selectable-text fallback.
+- Android package is now SpotOn Reports, installed alongside the earlier debug
+  utility so installation does not require deleting its current scan.
+- Four report-formatting JVM tests and four browser-sharing behavior tests added.

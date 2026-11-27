@@ -20,7 +20,7 @@
     <p>The browser cannot tell which unnamed device is your Omni. Do not guess.
       The scan-only Android utility compares near / away / near signals and
       collects advertised service and manufacturer identifiers without connecting.</p>
-    <p><a href="https://billyburger0722-collab.github.io/SpotOn-Enhanced/spoton-identifier-0.2.0.apk">Download Android identifier (Android 12+)</a></p>
+    <p><a href="https://billyburger0722-collab.github.io/SpotOn-Enhanced/spoton-reports-0.2.1.apk">Download SpotOn Reports 0.2.1 (Android 12+)</a></p>
     <p>Research APK, not a verified Omni detector. A movement match is a candidate,
       not proof. Keep the collar off the dog and inside its existing fence.</p>
   </section>
@@ -65,7 +65,15 @@
     <h2>Private diagnostic report</h2>
     <p>Memory only. No account credentials, device identifiers, location, uploads
       or browser storage. Review any downloaded report before sharing.</p>
-    <button id="export">Download sanitized report</button>
+    <div class="actions">
+      <button id="copy-report">Copy report</button>
+      <button id="share-report">Share report</button>
+      <button id="export-text">Save report as text</button>
+      <button id="export">Download JSON</button>
+    </div>
+    <p id="report-status" role="status"></p>
+    <label id="manual-copy-label" for="manual-copy" hidden>Select and copy this report text:</label>
+    <textarea id="manual-copy" rows="12" readonly hidden aria-label="Report text for manual copying"></textarea>
     <details><summary>Report preview</summary><pre id="report"></pre></details>
   </section>
   <footer>Cloud location, history and battery remain in your authenticated
