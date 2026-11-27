@@ -22,7 +22,9 @@ public class MainActivity extends Activity {
     private int generation = 0;
     private boolean scanning = false;
     private TextView status, results;
-    private Button scan, clear, share;
+    private Button scan, clear, share, copyReport, shareReport, saveReport;
+    private String pendingSave;
+    private static final int SAVE_REPORT = 20;
     private CheckBox acknowledgement;
     private static final String[] PERMISSIONS = {
         Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT,
@@ -54,7 +56,7 @@ public class MainActivity extends Activity {
             layout.setPadding(padding + bars.left, padding + bars.top, padding + bars.right, padding + bars.bottom);
             return insets;
         });
-        text(layout, "SpotOn Identifier • research", 24);
+        text(layout, "SpotOn Reports • 0.2.1", 24);
         text(layout, "Scan only: no pairing, connection, tones or fence commands. No verified Omni signature is installed. Signal changes narrow candidates; they do not prove identity.", 17);
         text(layout, "Keep the collar off the dog and fence settings unchanged. Do not move it near a fence boundary, turn it off or reset it. Stop if containment behaves unexpectedly.", 17);
         acknowledgement = new CheckBox(this);
@@ -63,7 +65,11 @@ public class MainActivity extends Activity {
         status = text(layout, STEPS[0], 18);
         scan = button(layout, "Scan near position · 15 seconds", v -> begin());
         clear = button(layout, "Stop and clear", v -> reset());
-        share = button(layout, "Review candidate report", v -> review());
+        copyReport = button(layout, "Copy Bluetooth report", v -> previewReport(ReportText.session(observations.values(), phase), "copy"));
+        shareReport = button(layout, "Share Bluetooth report", v -> previewReport(ReportText.session(observations.values(), phase), "share"));
+        saveReport = button(layout, "Save report as text", v -> previewReport(ReportText.session(observations.values(), phase), "save"));
+        text(layout, "To send here: tap Copy Bluetooth report, confirm Copy, return to your chat and paste. You do not need a screenshot.", 16);
+        share = button(layout, "Individual candidate reports", v -> review());
         text(layout, "Android requests Nearby devices and Location for BLE scanning/proximity evidence. The app has no Internet permission, GPS access, background scan or saved scan history. Names, addresses and raw manufacturer bytes are never exported.", 15);
         results = text(layout, "No observations yet.", 15);
         results.setTextIsSelectable(true);
@@ -88,6 +94,7 @@ public class MainActivity extends Activity {
             final int token = ++generation;
             final int currentPhase = phase;
             scanning = true; scan.setEnabled(false); share.setEnabled(false);
+            setExportEnabled(false);
             callback = new ScanCallback() {
                 @Override public void onScanResult(int type, ScanResult result) {
                     handler.post(() -> {
@@ -159,6 +166,7 @@ public class MainActivity extends Activity {
         callback = null;
         if (scan != null) scan.setEnabled(phase < 3);
         if (share != null) share.setEnabled(!observations.isEmpty());
+        setExportEnabled(true);
     }
     private List<Evidence> ordered() {
         List<Evidence> list = new ArrayList<>(observations.values());
@@ -177,21 +185,96 @@ public class MainActivity extends Activity {
             ? " — follows movement; unverified" : " — unverified")).toArray(String[]::new);
         new AlertDialog.Builder(this).setTitle("Choose a report to review")
             .setItems(labels, (dialog, index) -> {
-                String report = "SpotOn Identifier research report v1\n"
-                    + "Omni identity: UNVERIFIED. Proximity is not authentication.\n"
-                    + list.get(index).summary();
-                new AlertDialog.Builder(this).setTitle("Review before sharing")
-                    .setMessage(report + "\n\nUUIDs may be identifying. Share privately only. No MAC, name, raw payload or location is included.")
-                    .setNegativeButton("Cancel", null)
-                    .setPositiveButton("Share this report", (d, w) -> {
-                        Intent intent = new Intent(Intent.ACTION_SEND);
-                        intent.setType("text/plain"); intent.putExtra(Intent.EXTRA_TEXT, report);
-                        startActivity(Intent.createChooser(intent, "Share reviewed report"));
-                    }).show();
+                previewReport(ReportText.candidate(list.get(index)), "copy");
             }).setNegativeButton("Cancel", null).show();
     }
+    private void setExportEnabled(boolean enabled) {
+        if (copyReport != null) copyReport.setEnabled(enabled);
+        if (shareReport != null) shareReport.setEnabled(enabled);
+        if (saveReport != null) saveReport.setEnabled(enabled);
+    }
+    private void previewReport(String report, String action) {
+        if (scanning) return;
+        ScrollView container = new ScrollView(this);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int)(16 * getResources().getDisplayMetrics().density);
+        content.setPadding(pad,pad,pad,pad);
+        container.addView(content);
+        text(content, "Review before exporting. Service UUIDs may be identifying; share privately.", 16);
+        TextView body = text(content, report, 15);
+        body.setTextIsSelectable(true);
+        String title = action.equals("copy") ? "Copy report" : action.equals("save") ? "Save report" : "Share report";
+        new AlertDialog.Builder(this).setTitle(title).setView(container)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton(title, (d, w) -> {
+                if (action.equals("copy")) copyText(report);
+                else if (action.equals("save")) saveText(report);
+                else shareText(report);
+            }).show();
+    }
+    private void copyText(String report) {
+        try {
+            ClipboardManager clipboard = getSystemService(ClipboardManager.class);
+            if (clipboard == null) throw new IllegalStateException();
+            ClipData clip = ClipData.newPlainText("SpotOn Bluetooth report", report);
+            PersistableBundle extras = new PersistableBundle();
+            extras.putBoolean("android.content.extra.IS_SENSITIVE", true);
+            clip.getDescription().setExtras(extras);
+            clipboard.setPrimaryClip(clip);
+            status.setText("Report copied. Return to your chat, press and hold the message box, then Paste and Send.");
+        } catch (RuntimeException error) {
+            status.setText("Clipboard unavailable. Use Save report as text, or select and copy the preview text.");
+        }
+    }
+    private void shareText(String report) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("text/plain");
+            intent.putExtra(Intent.EXTRA_SUBJECT, "SpotOn Bluetooth report");
+            intent.putExtra(Intent.EXTRA_TEXT, report);
+            startActivity(Intent.createChooser(intent, "Share Bluetooth report"));
+        } catch (ActivityNotFoundException | SecurityException error) {
+            status.setText("No sharing app is available. Use Copy Bluetooth report instead.");
+        }
+    }
+    private void saveText(String report) {
+        pendingSave = report;
+        try {
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("text/plain");
+            intent.putExtra(Intent.EXTRA_TITLE, "spoton-bluetooth-report.txt");
+            startActivityForResult(intent, SAVE_REPORT);
+        } catch (ActivityNotFoundException | SecurityException error) {
+            pendingSave = null;
+            status.setText("File picker unavailable. Use Copy Bluetooth report instead.");
+        }
+    }
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != SAVE_REPORT) return;
+        String report = pendingSave;
+        pendingSave = null;
+        if (result != RESULT_OK || data == null || data.getData() == null) {
+            status.setText("Save cancelled. Your current scan remains available.");
+            return;
+        }
+        if (report == null) {
+            status.setText("The app restarted during export. Scan again and retry; the selected file may be empty.");
+            return;
+        }
+        try (java.io.OutputStream output = getContentResolver().openOutputStream(data.getData(), "wt")) {
+            if (output == null) throw new java.io.IOException();
+            output.write(report.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            output.flush();
+            status.setText("Report saved as text. You can attach that file or open it and copy its text.");
+        } catch (java.io.IOException | SecurityException error) {
+            status.setText("Could not save the report. The chosen file may be incomplete. Use Copy Bluetooth report instead.");
+        }
+    }
     private void reset() {
-        stop(); observations.clear(); phase = 0;
+        stop(); observations.clear(); phase = 0; pendingSave = null;
         scan.setEnabled(true); scan.setText("Scan near position · 15 seconds");
         acknowledgement.setChecked(false); share.setEnabled(false);
         status.setText(STEPS[0]); results.setText("No observations yet.");
