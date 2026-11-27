@@ -111,4 +111,6 @@ Published APK: `spoton-devices-0.2.2.apk`; SHA256 `a485b115a87476ea1dd9ca807dfd9
 
 ## Android 0.3.0
 
-22 local Node tests pass, including an all-Java-source guard against characteristic/descriptor value operations, writes, notification setup, bonding and location requests. Eight new JVM tests cover discovery lifecycle, timeout/late callbacks, cancellation, errors and exact owner-record matching. Android compilation/lint/JVM validation pending CI. Real Omni connection behavior and Android UI remain unverified; metadata presence is not proof of working GPS or controls.
+22 local Node tests pass, including an all-Java-source guard against characteristic/descriptor value operations, writes, notification setup, bonding and location requests. Eight new JVM tests cover discovery lifecycle, timeout/late callbacks, cancellation, errors and exact owner-record matching. Android run 46074866327 (commit 7d8f455) passed compilation, 22 JVM tests (zero failures), lint (37 non-blocking warnings) and APK assembly. Artifact ZIP digests verified. Real Omni connection behavior and Android UI remain unverified; metadata presence is not proof of working GPS or controls.
+
+0.3.0 APK SHA256: `69af11d14f1b2b43384520c147e1daa07488347d538517d954954685148fbb70`. Deployment preserves all previous APK links. Main, HA components and upstream license unchanged.
