@@ -53,3 +53,7 @@
 - App-private owner-confirmed name/address, explicit selection and Forget. No personal collar data embedded.
 - Optional foreground metadata-only GATT discovery after fresh matching scan and off-dog confirmation; 20-second limit, close on errors/background/cancel, no retry or value operations.
 - Export discovered metadata with selected scan evidence. Separate SpotOn Explorer installation.
+
+## 0.4.0 controlled read experiment
+
+Separate SpotOn Reader app adds an explicit six-characteristic read allowlist under the observed 10ad service. Exact READ-only properties required; one pending read, 5-second per-read timeout, 50-second total limit; stop on errors, bonding, background or cancellation. No writes or subscriptions. Unknown results reviewed before export. Preserve the pre-test scan summary to avoid misleading zero-device headers.

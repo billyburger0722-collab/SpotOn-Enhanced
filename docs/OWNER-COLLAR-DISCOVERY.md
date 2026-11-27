@@ -18,3 +18,13 @@ Discovery reads metadata, not characteristic values. No writes, descriptor reads
 Containment behavior during an Omni connection has not been verified. Do not disable containment to make discovery work. If connection is unavailable, report the error; do not reset/unpair the collar. Physical testing is off-dog only and stops on unexpected behavior.
 
 Implementation references: [Android GATT connection](https://developer.android.com/develop/connectivity/bluetooth/ble/connect-gatt-server) and [service discovery](https://developer.android.com/develop/connectivity/bluetooth/ble/transfer-ble-data).
+
+## Optional read experiment: SpotOn Reader 0.4.0
+
+Install the separate Reader APK (previous debug signatures cannot be reused). Scan near with the collar off-dog, remember your collar again in this app, then within one minute choose **Read six unknown values** and **Run read test**. Do not change fence settings. The app discovers services and reads only the six exact IDs under the observed 10ad service, checking properties equal 0x02 each time. No other characteristic or descriptor is read, no writes or subscriptions occur.
+
+Each read has 5 seconds, the whole connection has 50 seconds. Any failure, unexpected callback, bonding event, timeout, cancellation or backgrounding stops the experiment; prior successful values remain labeled UNKNOWN. Cancel any Android pairing prompt. Android manages lower-level authentication; this app never bypasses it or explicitly requests pairing. The app disconnects after the test.
+
+Review the report locally, then Copy Bluetooth report to share privately. Unknown values may contain private identifiers; they are not automatically published or saved. GPS, battery and fence-state meanings remain unverified.
+
+Android references: https://developer.android.com/reference/android/bluetooth/BluetoothGatt#readCharacteristic(android.bluetooth.BluetoothGattCharacteristic) and https://developer.android.com/reference/android/bluetooth/BluetoothGattCallback .

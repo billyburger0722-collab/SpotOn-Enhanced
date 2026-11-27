@@ -49,3 +49,7 @@ on the user's device. No real Bluetooth observations are used in automated tests
 ## Android 0.3.0
 
 SpotOn Explorer adds owner-confirmed collar labels and service metadata to the same copy/share/save flow. See [collar discovery instructions](OWNER-COLLAR-DISCOVERY.md). Earlier scan-only APKs remain available.
+
+## 0.4.0 read results
+
+SpotOn Reader includes unknown hex values in the reviewable copy/share/save report. Raw values may contain identifiers or other private information; review before exporting. No automatic upload or repository storage. The completed scan summary is retained after the test.

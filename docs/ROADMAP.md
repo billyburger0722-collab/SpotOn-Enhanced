@@ -41,3 +41,7 @@ Implemented names, addresses and advertising payload display/export with all obs
 ### 0.3.0 owner confirmation and GATT inventory
 
 Implemented local owner confirmation and explicit metadata-only service discovery. Next milestone is an off-dog hardware report; do not add value reads or proprietary commands based solely on characteristic properties. See OWNER-COLLAR-DISCOVERY.md.
+
+### 0.4.0 bounded unknown-value reads
+
+Implemented explicit off-dog six-read test, preserving unknown semantics. Next milestone: inspect private hardware output and identify meanings from reliable evidence; do not enable corrections or infer telemetry from byte shape alone.

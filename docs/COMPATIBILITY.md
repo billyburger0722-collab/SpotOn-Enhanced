@@ -69,3 +69,7 @@ Scan advertisements expose names only when advertised; unnamed devices cannot be
 ## 0.3.0 metadata discovery
 
 Android 12+ connection and service enumeration implemented, not verified on Omni hardware. No automatic Omni authentication, characteristic values, GPS or manual feedback support. Saved labels are owner confirmation only.
+
+## 0.4.0 read experiment
+
+The six read-only characteristics of observed service 10ad0000-57a7-4e61-9b8c-811bc53f72fd are explicit experimental targets, not known telemetry. No verified battery/GPS/fence/control mapping. Exact properties must remain 0x02. Android may initiate authentication internally; the app stops on reported bonding or any read error and never requests a bond itself.
