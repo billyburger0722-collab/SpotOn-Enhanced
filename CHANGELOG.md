@@ -13,3 +13,10 @@
   Android/LoRa evaluation, security guidance and off-dog testing procedure.
 - Desktop Chrome layout smoke-tested; collar, Android hardware and full HA
   runtime unverified. GPS and all audible/correction controls remain unavailable.
+
+## Phone preview — 2026-11-27
+
+- Published only static companion files to an isolated GitHub Pages branch with
+  HTTPS enforced; main and the HA integration remain unchanged.
+- Added the Omni phone bench-test guide. Verified deployed assets match local
+  source and the hosted UI initializes. Physical collar compatibility is pending.

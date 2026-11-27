@@ -66,3 +66,11 @@ Python was invoked from the installed Python314 directory.
 | Sanitized evidence / result | Pending |
 
 Release requires actual model-specific records and HA regression validation.
+
+## Hosted phone preview — 2026-11-27
+
+GitHub Pages deployment 46051711179 completed successfully from the isolated
+companion-only branch. HTTPS index.html, app.mjs, bluetooth.mjs and style.css
+returned HTTP 200 and matched the tested local files. Hosted desktop Chrome
+initialized successfully with controls disabled. All 17 Node tests passed again.
+This verifies hosting only; physical Omni and Android testing remain pending.
