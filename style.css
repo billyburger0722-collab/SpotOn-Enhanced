@@ -27,3 +27,6 @@ footer { font-size: .9rem; padding: 10px; }
   dl { grid-template-columns: 1fr; gap: 4px; }
   dd { margin-bottom: 12px; }
 }
+
+textarea { width: 100%; font: .85rem/1.5 monospace; padding: 12px; }
+[hidden] { display: none !important; }

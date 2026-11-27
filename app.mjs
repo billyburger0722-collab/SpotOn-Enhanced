@@ -43,14 +43,45 @@ byId("off-dog").addEventListener("change", () => {
   if (!byId("off-dog").checked) diagnostics.disconnect();
   render();
 });
-byId("export").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(diagnostics.report(), null, 2)], { type: "application/json" });
+const reportText = () => JSON.stringify(diagnostics.report(), null, 2);
+function manualCopy(text) {
+  byId("manual-copy-label").hidden = false;
+  const field = byId("manual-copy");
+  field.hidden = false;
+  field.value = text;
+  field.focus();
+  field.select();
+  byId("report-status").textContent = "Automatic copying is unavailable. Press and hold the selected report text, tap Copy, then paste it into your chat.";
+}
+byId("copy-report").addEventListener("click", async () => {
+  const text = reportText();
+  try {
+    await navigator.clipboard.writeText(text);
+    byId("report-status").textContent = "Report copied. Return to your chat and paste it into the message box.";
+  } catch { manualCopy(text); }
+});
+byId("share-report").addEventListener("click", async () => {
+  const text = reportText();
+  if (typeof navigator.share !== "function") { manualCopy(text); return; }
+  try {
+    await navigator.share({ title: "SpotOn Bluetooth report", text });
+    byId("report-status").textContent = "Report handed to the share menu. Delivery is not verified.";
+  } catch (error) {
+    if (error?.name === "AbortError") byId("report-status").textContent = "Sharing cancelled. You can use Copy report instead.";
+    else manualCopy(text);
+  }
+});
+function downloadReport(filename, type) {
+  const blob = new Blob([reportText()], { type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "spoton-sanitized-diagnostic.json";
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
+  byId("report-status").textContent = "Download requested. If your browser blocks it, use Copy report.";
+}
+byId("export").addEventListener("click", () => downloadReport("spoton-sanitized-diagnostic.json", "application/json"));
+byId("export-text").addEventListener("click", () => downloadReport("spoton-bluetooth-report.txt", "text/plain"));
 window.addEventListener("pagehide", () => diagnostics.disconnect());
 render();
