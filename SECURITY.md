@@ -39,3 +39,7 @@ or pairing code. Android Nearby devices and Location permissions support scan an
 proximity evidence; no GPS API is called. Reports omit addresses, raw names and
 raw manufacturer bytes, but advertised UUIDs may still identify a device. Review
 and share privately. No automatic upload, persistence or backup is enabled.
+
+Version 0.2.1 adds explicit clipboard and user-selected text-file exports after
+review. Clipboard contents and exported files are outside app memory; clearing a
+scan does not delete those copies. Reports remain manual exports, not uploads.

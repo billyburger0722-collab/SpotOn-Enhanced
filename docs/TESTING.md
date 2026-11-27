@@ -86,3 +86,19 @@ localization). No emulator/physical Android launch or Omni scan has been verifie
 APK SHA-256: 6021341980126cbe642b8b1da17262e1d5abfdf59b9c52b4fadde2cdbe6c5d0c
 The downloaded artifact ZIP matched GitHub's recorded SHA-256 before extraction.
 This is a debug-signed research build; physical scan results remain pending.
+
+## Report sharing 0.2.1 — 2026-11-27
+
+Android run 46070940234 passed testDebugUnitTest, lintDebug and assembleDebug at
+source 4a26383398eea21c7374a59a3f7786eedd307a66. All 11 JVM tests passed; lint
+reported no blocking errors and 28 warnings. No physical Android export test has
+been performed. The debug build uses a separate package ID and installs alongside
+0.2.0 without requiring its removal; in-memory scan data is not transferred.
+
+22 local Node tests passed, including clipboard rejection, missing share support
+and share cancellation. Browser Copy report was clicked in desktop Chrome and
+reported successful copying. Browser text-download observation timed out, so a
+completed file download was not verified in that UI check.
+
+APK SHA-256: b20c455a854811e3861565fa0faff559e589a8bedb8165b8468c311eb725598e
+Artifact ZIP digest matched GitHub's recorded digest before extraction.
