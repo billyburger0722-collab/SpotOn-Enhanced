@@ -1,0 +1,36 @@
+# Replace placeholder entity IDs using your existing HA entity registry.
+# Uses existing authenticated cloud entities; no new cloud requests or controls.
+title: SpotOn Enhanced
+views:
+  - title: Collar overview
+    path: spoton
+    cards:
+      - type: markdown
+        content: |
+          ## Cloud collar overview
+          Locations are last reported cloud observations, not guaranteed live.
+          Fence metadata does not prove current containment.
+      - type: entities
+        title: Battery and freshness
+        entities:
+          - entity: sensor.replace_with_collar_battery
+          - entity: sensor.replace_with_collar_last_location_update
+          - type: attribute
+            entity: device_tracker.replace_with_collar
+            attribute: cellular_available
+            name: Last reported cellular availability
+          - type: attribute
+            entity: device_tracker.replace_with_collar
+            attribute: fence_active
+            name: Last reported fence active flag
+      - type: map
+        title: Cloud location history (last 24 hours)
+        hours_to_show: 24
+        entities:
+          - device_tracker.replace_with_collar
+      - type: history-graph
+        title: Battery history
+        hours_to_show: 24
+        entities:
+          - sensor.replace_with_collar_battery
+

@@ -1,0 +1,69 @@
+# Testing and bench records
+
+## Reproduce offline checks
+
+Node 22+ (tested with 24.22.3), Python 3.14 for the isolated fence regression suite.
+No npm packages or cloud credentials are needed.
+
+```sh
+node --test tests/bluetooth.test.mjs tests/server.test.mjs
+node --check companion/app.mjs
+node --check companion/bluetooth.mjs
+node --check tools/serve.mjs
+python -m unittest discover -s tests -p 'test_*.py'
+python -m compileall -q custom_components
+```
+
+npm test and npm run check are aliases when npm is installed. On this development
+machine npm/python PATH commands were unavailable; Node was run directly and
+Python was invoked from the installed Python314 directory.
+
+## Record: 2026-11-27
+
+- 16 Node tests PASS: chooser permission scope, no auto-connect, acknowledgement,
+  battery read allowlist, malformed values, unavailable service, permission/error
+  redaction, unsupported browser, concurrency, timeout, late connection cleanup,
+  disconnect during read, and loopback server access restrictions.
+- 3 Python tests PASS: synthetic fence ring closure / coordinate ordering,
+  malformed/truncated input and out-of-range coordinates.
+- JS syntax and Python compile checks PASS.
+- Desktop Chrome UI smoke PASS: app initializes, report preview opens, all command
+  controls disabled. A 390 x 844 viewport rendered with no horizontal overflow
+  (375px content/scroll width). This is viewport emulation, not Android hardware.
+- No BLE scan, pairing, collar connection, cloud login or firmware action performed.
+- Full HA runtime, HACS/Hassfest remote CI and actual Android/BLE hardware are not
+  represented by the local test results.
+
+## Off-dog bench procedure (not yet performed)
+
+1. Use an owned collar off the dog. Record model, firmware, OS/browser and date in
+   ignored private/. Record subscription state without credentials.
+2. Observe current containment state in the official app. Do not change it.
+   Stop if discovery or pairing requires deactivating a fence.
+3. Open the companion on localhost or trusted HTTPS. Choose the known owned
+   device; names are hints only. No link is made until Connect is selected.
+4. Acknowledge off-dog testing, then connect using normal OS pairing if required.
+   Stop on unexplained behavior, authentication failures or containment changes.
+5. Try the standard battery read once. Missing service means unsupported/unknown;
+   it is not permission to probe arbitrary characteristic values.
+6. Disconnect. Verify the official app and original fence configuration still
+   behave as before. Record observed results, not assumptions.
+7. Test denial/cancellation, out-of-range loss and recovery as separate cases.
+   Do not perform audible-tone tests until a supported protocol is established.
+8. Review sanitized report before sharing; never upload raw Bluetooth/cloud logs.
+
+## Hardware record template
+
+| Field | Value |
+|---|---|
+| Date / tester | Pending |
+| Model / firmware / OS | Pending; no serials |
+| Subscription / fence state before | Pending |
+| Browser discovery / pairing | Not tested |
+| Standard battery service | Not tested |
+| Fence state after / anomalies | Not tested |
+| Vendor protocol reference | Not available |
+| Sanitized evidence / result | Pending |
+
+Release requires actual model-specific records and HA regression validation.
+

@@ -1,0 +1,64 @@
+# Compatibility and protocol evidence
+
+Reviewed 2026-11-27. **No physical SpotOn collar has been tested.**
+Implemented means code exists and mock tests pass, not hardware compatibility.
+
+| Capability | Implementation / evidence | Status |
+|---|---|---|
+| Authorized cloud location / refresh | Original HA REST and WebSocket integration retained | Existing; not live-tested in this work |
+| Cloud battery and last update | Original HA sensors retained | Existing; not live-tested |
+| Cloud location history | New example uses HA recorder and map history | Configuration example; requires local setup |
+| BLE discovery | Browser chooser; name prefixes are hints, optional all-device chooser | Implemented; identity unverified |
+| BLE connection | Explicit off-dog acknowledgement, timeout, disconnect | Implemented; hardware unverified |
+| BLE battery | Only standard 0x180F / 0x2A19 read | Implemented conditionally; SpotOn support unknown |
+| BLE RSSI / raw advertising / full service inventory | Not exposed by this companion | Not implemented |
+| Local GPS coordinates | No supported vendor read contract established | Unavailable |
+| Local fence state | No supported read protocol established | Unknown; never infer from BLE connection |
+| Dedicated alert / warning tones | No verified command UUID/payload/authentication | Disabled |
+| Vibration / correction | No verified safe command protocol | Disabled |
+| Recall / manual feedback with fence active, no subscription | Current vendor material places these in cellular features | Unsupported by evidence; disabled |
+| Standalone Android APK | Architecture evaluated; no native project built | Planned after protocol evidence |
+| LoRa tracking | Separate GNSS tracker + receiver concept | Not implemented; independent of SpotOn |
+
+## Model and platform matrix
+
+| Model / platform | Evidence | Required validation |
+|---|---|---|
+| Legacy SpotOn (2020 vendor video) | Vendor says Bluetooth disconnects when map activates | Do not follow deactivation steps; active-fence coexistence unverified |
+| Omni | Current vendor connectivity explanation, no public GATT contract found in reviewed sources | Model/firmware, transport, pairing, read-only battery, coexistence |
+| Nova | Current vendor connectivity explanation, no public GATT contract found in reviewed sources | Same checks; no assumption of Omni protocol compatibility |
+| Desktop Chrome on Windows | UI and mobile viewport smoke-tested; API detected | Real adapter/device read |
+| Android Chrome | Web Bluetooth is documented by Chrome | Physical Android permission, connection and lifecycle tests |
+| iOS / browsers without Web Bluetooth | Runtime unsupported message | Use existing HA dashboard; no BLE claim |
+| Bluetooth Classic-only devices | Web Bluetooth is BLE GATT | Unsupported; do not invent a BLE bridge |
+
+## Primary sources and implications
+
+- [SpotOn connectivity](https://spotonfence.com/blogs/training-tips/connecting-with-cellular):
+  containment does not require cellular. Current documentation places location,
+  recall and manual feedback behind a cellular plan. This does not establish a
+  subscription-free Bluetooth telemetry API.
+- [SpotOn subscriptions](https://spotonfence.com/pages/subscription):
+  distinguishes fencing/training without a plan from tracking features.
+- [Legacy vendor Bluetooth video](https://www.youtube.com/watch?v=BcmMyUcLfcg):
+  describes map activation disconnecting Bluetooth. Historical, model-specific;
+  not proof of current-model behavior.
+- [Chrome Web Bluetooth](https://developer.chrome.com/docs/capabilities/bluetooth):
+  secure context, user gesture and device chooser; permission applies to named
+  services. It is not unrestricted GATT enumeration.
+- [Android permissions](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions):
+  modern Android uses runtime scan/connect permissions; older versions differ.
+
+## Protocol investigation next steps
+
+Ask SpotOn for an authorized SDK or protocol: supported models/firmware, BLE vs
+Classic, advertising identity, service/characteristic UUIDs, pairing/authentication,
+read semantics, subscription constraints and containment coexistence guarantees.
+A GATT link or a name match is not proof of owner authorization. Use the normal
+OS/vendor pairing process only; never extract keys or tokens from the official app.
+
+Keep private model/firmware notes in ignored private/. Do not publish captures,
+serials, names, addresses or location. Inspect only documented read services.
+This release cannot enumerate proprietary services because none are allowlisted.
+No active-fence command experiment is justified by the evidence so far.
+

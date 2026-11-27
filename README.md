@@ -1,3 +1,48 @@
+# SpotOn Enhanced (development)
+
+An enhanced fork of [bjudson1/ha-spoton](https://github.com/bjudson1/ha-spoton).
+The original Home Assistant integration and MIT license are preserved.
+
+**Initial foundation only:** read-only Bluetooth diagnostics and a mobile-friendly
+browser companion. No SpotOn collar has been hardware-tested. Local GPS, tones,
+warning, vibration, recall and correction are not implemented.
+
+## Try the companion
+
+Requires Node 22+. No dependency install or cloud credentials needed.
+
+```sh
+node tools/serve.mjs
+```
+
+Open http://127.0.0.1:8787 in a supported desktop browser. Select an owned BLE
+device, then separately acknowledge an off-dog test and connect. Only the standard
+Battery Service can be read, if the device exposes it. Never deactivate a fence
+to connect. Device names are not proof of identity.
+
+For Android, see [setup and native-app evaluation](docs/ANDROID-AND-LORA.md).
+No standalone APK is available. The server binds to loopback, not the LAN.
+
+## Development and evidence
+
+- [Architecture audit](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md)
+- [Compatibility and protocol evidence](docs/COMPATIBILITY.md)
+- [Tests and off-dog procedure](docs/TESTING.md)
+- [Cloud dashboard and location history](docs/HOME-ASSISTANT.md)
+- [Security/privacy](SECURITY.md) and [changelog](CHANGELOG.md)
+
+```sh
+node --test tests/bluetooth.test.mjs tests/server.test.mjs
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
+Existing cloud tracking remains separate and authorized. A working GPS fence
+without a cellular plan does not establish access to local GPS telemetry or
+subscription-free manual feedback. See the model-specific evidence matrix.
+
+---
+
+## Original integration documentation
 # Home Assistant SpotOn Integration
 
 <p align="center">
