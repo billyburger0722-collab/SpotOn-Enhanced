@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>SpotOn Enhanced · Local diagnostics</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+<main>
+  <header><p class="eyebrow">SPOTON ENHANCED / DEVELOPMENT</p>
+    <h1>Local collar diagnostics</h1>
+    <p>A read-only Bluetooth workbench. Collar compatibility has not been verified.</p>
+  </header>
+  <section class="notice" aria-labelledby="safety-title">
+    <h2 id="safety-title">Start with the collar off your dog</h2>
+    <p>Use only your own device. Keep containment settings unchanged. If connecting
+      requires deactivating a fence, stop. Device names do not prove identity.</p>
+    <label><input id="off-dog" type="checkbox"> I own this device and it is off the dog for this bench test.</label>
+  </section>
+  <section aria-labelledby="bluetooth-title">
+    <h2 id="bluetooth-title">Bluetooth connection</h2>
+    <p id="support" role="status"></p>
+    <label><input id="show-all" type="checkbox"> Show all nearby BLE devices if the name filter finds nothing</label>
+    <div class="actions">
+      <button id="select">1. Choose device</button>
+      <button id="connect" disabled>2. Connect</button>
+      <button id="battery" disabled>Read standard battery</button>
+      <button id="disconnect" disabled>Disconnect / clear</button>
+    </div>
+    <p id="error" role="alert"></p>
+    <dl aria-live="polite">
+      <dt>Connection</dt><dd id="connection">idle</dd>
+      <dt>Battery</dt><dd id="battery-value">Not read</dd>
+      <dt>Battery observed</dt><dd id="battery-time">—</dd>
+      <dt>Fence status</dt><dd>Unknown — no supported local protocol</dd>
+      <dt>Local GPS</dt><dd>Unavailable — no supported local protocol</dd>
+    </dl>
+    <p>Only the standard Battery Service is authorized. An unavailable read does
+      not mean the collar has no battery. No proprietary service scan is performed.</p>
+  </section>
+  <section>
+    <h2>Collar controls</h2>
+    <p>All controls remain disabled until a supported protocol and safe bench
+      behavior are verified. No commands are implemented.</p>
+    <div class="actions">
+      <button disabled>Alert tone</button><button disabled>Warning tone</button>
+      <button disabled>Vibration</button><button disabled>Recall</button>
+      <button disabled>Correction</button>
+    </div>
+  </section>
+  <section>
+    <h2>Private diagnostic report</h2>
+    <p>Memory only. No account credentials, device identifiers, location, uploads
+      or browser storage. Review any downloaded report before sharing.</p>
+    <button id="export">Download sanitized report</button>
+    <details><summary>Report preview</summary><pre id="report"></pre></details>
+  </section>
+  <footer>Cloud location, history and battery remain in your authenticated
+    Home Assistant dashboard. This companion is not a tracking or containment system.</footer>
+</main>
+</body>
+</html>
+
