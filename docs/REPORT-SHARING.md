@@ -45,3 +45,7 @@ Report formatting is unit-tested for empty, partial, all-device and candidate re
 Browser clipboard and share failure handling are exercised with mocked APIs.
 Native Android clipboard, share targets and document providers still need testing
 on the user's device. No real Bluetooth observations are used in automated tests.
+
+## Android 0.3.0
+
+SpotOn Explorer adds owner-confirmed collar labels and service metadata to the same copy/share/save flow. See [collar discovery instructions](OWNER-COLLAR-DISCOVERY.md). Earlier scan-only APKs remain available.

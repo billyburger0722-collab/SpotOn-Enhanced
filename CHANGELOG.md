@@ -47,3 +47,9 @@
 - Display and export advertised names, Bluetooth addresses, latest manufacturer and service payloads. Include all observed devices, not only ten.
 - Named candidate picker; explicitly unknown unnamed devices; retain unverified Omni status. Escape control characters in names.
 - Separate SpotOn Devices installation because previous CI debug keys were ephemeral. No connections, writes or containment changes.
+
+## 0.3.0 Android owner collar discovery
+
+- App-private owner-confirmed name/address, explicit selection and Forget. No personal collar data embedded.
+- Optional foreground metadata-only GATT discovery after fresh matching scan and off-dog confirmation; 20-second limit, close on errors/background/cancel, no retry or value operations.
+- Export discovered metadata with selected scan evidence. Separate SpotOn Explorer installation.

@@ -7,7 +7,7 @@ public final class ReportText {
         List<Evidence> sorted = new ArrayList<>(evidence);
         sorted.sort(Comparator.comparingInt(Evidence::contrast).reversed().thenComparingInt(e -> e.label));
         long matches = sorted.stream().filter(Evidence::followsMovement).count();
-        StringBuilder out = new StringBuilder("SpotOn Devices 0.2.2 — Bluetooth report\n");
+        StringBuilder out = new StringBuilder("SpotOn Explorer 0.3.0 — Bluetooth report\n");
         out.append("Omni identity: UNVERIFIED. Proximity is not authentication.\n");
         out.append("Completed positions: ").append(Math.max(0, Math.min(3, completedPhases))).append("/3\n");
         out.append("Observed devices: ").append(sorted.size()).append("\n");
@@ -20,7 +20,7 @@ public final class ReportText {
         return out.toString();
     }
     public static String candidate(Evidence evidence) {
-        return "SpotOn Devices 0.2.2 — candidate report\n"
+        return "SpotOn Explorer 0.3.0 — candidate report\n"
             + "Omni identity: UNVERIFIED. Proximity is not authentication.\n"
             + evidence.summary() + "\n";
     }

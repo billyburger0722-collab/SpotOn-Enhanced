@@ -65,3 +65,7 @@ No active-fence command experiment is justified by the evidence so far.
 ## Android 0.2.2 device details
 
 Scan advertisements expose names only when advertised; unnamed devices cannot be identified by this app. Addresses can rotate. Manufacturer/service data are evidence, not authenticated product identity. No verified Omni protocol or signature has been added.
+
+## 0.3.0 metadata discovery
+
+Android 12+ connection and service enumeration implemented, not verified on Omni hardware. No automatic Omni authentication, characteristic values, GPS or manual feedback support. Saved labels are owner confirmation only.

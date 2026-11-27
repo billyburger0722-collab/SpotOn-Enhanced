@@ -108,3 +108,7 @@ Artifact ZIP digest matched GitHub's recorded digest before extraction.
 Added synthetic tests for full names/addresses/payload export, all-device inclusion, unnamed fallback, bounded names and control-character escaping. No user Bluetooth report is stored in the repository. Android CI run 46073223102 (commit 7761907) passed: 14 JVM tests, zero failures, APK assembly successful; lint has 28 non-blocking warnings. All 22 local Node tests passed. Foundation and HA validation also passed. Initial run 46073042216 failed an outdated full-report assertion with malformed Unicode; corrected before publication. Physical Android UI and Omni identity remain hardware-dependent.
 
 Published APK: `spoton-devices-0.2.2.apk`; SHA256 `a485b115a87476ea1dd9ca807dfd96436022b04644ffeef9343e271c9ac3b209`. Previous APK links preserved. Home Assistant code, upstream license and main branch unchanged.
+
+## Android 0.3.0
+
+22 local Node tests pass, including an all-Java-source guard against characteristic/descriptor value operations, writes, notification setup, bonding and location requests. Eight new JVM tests cover discovery lifecycle, timeout/late callbacks, cancellation, errors and exact owner-record matching. Android compilation/lint/JVM validation pending CI. Real Omni connection behavior and Android UI remain unverified; metadata presence is not proof of working GPS or controls.

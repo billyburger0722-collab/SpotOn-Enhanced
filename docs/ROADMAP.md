@@ -37,3 +37,7 @@ dated hardware evidence for each claimed capability. Merge/release is later work
 ### Device detail export (0.2.2)
 
 Implemented names, addresses and advertising payload display/export with all observed devices included. Next hardware milestone: inspect the movement-matched device name and repeatable advertising evidence; do not equate these with authentication.
+
+### 0.3.0 owner confirmation and GATT inventory
+
+Implemented local owner confirmation and explicit metadata-only service discovery. Next milestone is an off-dog hardware report; do not add value reads or proprietary commands based solely on characteristic properties. See OWNER-COLLAR-DISCOVERY.md.

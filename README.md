@@ -101,3 +101,7 @@ High-level flow:
 - The integration currently polls SpotOn summary state every 5 minutes.
 - There is a refresh button per collar to refresh location immediately.
 - Fence rendering in Home Assistant is optional and separate from the core integration.
+
+### Android collar service exploration
+
+[SpotOn Explorer instructions](docs/OWNER-COLLAR-DISCOVERY.md): remember an owner-confirmed collar locally, then explicitly inspect its service metadata off-dog. Connection behavior on Omni still requires hardware validation. No collar commands or characteristic value operations.

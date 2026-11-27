@@ -24,6 +24,14 @@ public class MainActivity extends Activity {
     private TextView status, results;
     private Button scan, clear, share, copyReport, shareReport, saveReport;
     private String pendingSave;
+    private final Handler probeHandler = new Handler(Looper.getMainLooper());
+    private DiscoverySession probe;
+    private boolean probing;
+    private String serviceReport = "No service discovery attempted.";
+    private TextView savedCollar;
+    private Button remember, inspect, forget;
+    private SharedPreferences identity;
+
     private static final int SAVE_REPORT = 20;
     private CheckBox acknowledgement;
     private static final String[] PERMISSIONS = {
@@ -56,23 +64,111 @@ public class MainActivity extends Activity {
             layout.setPadding(padding + bars.left, padding + bars.top, padding + bars.right, padding + bars.bottom);
             return insets;
         });
-        text(layout, "SpotOn Devices • 0.2.2", 24);
-        text(layout, "Scan only: no pairing, connection, tones or fence commands. No verified Omni signature is installed. Signal changes narrow candidates; they do not prove identity.", 17);
+        text(layout, "SpotOn Explorer • 0.3.0", 24);
+        text(layout, "Scan first, then optionally inspect services on your owner-confirmed collar. No tones, corrections, fence commands or characteristic value operations. Owner confirmation is not Bluetooth authentication.", 17);
         text(layout, "Keep the collar off the dog and fence settings unchanged. Do not move it near a fence boundary, turn it off or reset it. Stop if containment behaves unexpectedly.", 17);
         acknowledgement = new CheckBox(this);
         acknowledgement.setText("The collar is off the dog and all test positions are safely inside the existing fence.");
         layout.addView(acknowledgement);
+        identity = getSharedPreferences("owner_confirmed_collar", MODE_PRIVATE);
+        savedCollar = text(layout, "", 18);
+        refreshIdentity();
+        remember = button(layout, "Remember my collar", v -> rememberCollar());
+        inspect = button(layout, "Inspect remembered collar services", v -> inspectCollar());
+        forget = button(layout, "Forget remembered collar", v -> {
+            if (probing || scanning) return;
+            identity.edit().clear().apply(); refreshIdentity(); render();
+        });
         status = text(layout, STEPS[0], 18);
         scan = button(layout, "Scan near position · 15 seconds", v -> begin());
         clear = button(layout, "Stop and clear", v -> reset());
-        copyReport = button(layout, "Copy Bluetooth report", v -> previewReport(ReportText.session(observations.values(), phase), "copy"));
-        shareReport = button(layout, "Share Bluetooth report", v -> previewReport(ReportText.session(observations.values(), phase), "share"));
-        saveReport = button(layout, "Save report as text", v -> previewReport(ReportText.session(observations.values(), phase), "save"));
+        copyReport = button(layout, "Copy Bluetooth report", v -> previewReport(fullReport(), "copy"));
+        shareReport = button(layout, "Share Bluetooth report", v -> previewReport(fullReport(), "share"));
+        saveReport = button(layout, "Save report as text", v -> previewReport(fullReport(), "save"));
         text(layout, "To send here: tap Copy Bluetooth report, confirm Copy, return to your chat and paste. You do not need a screenshot.", 16);
         share = button(layout, "Individual candidate reports", v -> review());
-        text(layout, "Android requests Nearby devices and Location for BLE scanning/proximity evidence. The app has no Internet permission, GPS access, background scan or saved scan history. Device names and Bluetooth addresses appear below and in reports, along with raw advertising data. Names are supplied by devices, not verified identities. Addresses may rotate. No automatic upload.", 15);
+        text(layout, "Android requests Nearby devices and Location for BLE scanning/proximity evidence. The app has no Internet permission, GPS access, background scan or saved scan history. Only your confirmed collar name and address are saved privately on this phone; Forget removes them. Device names and Bluetooth addresses appear below and in reports, along with raw advertising data. Names are supplied by devices, not verified identities. Addresses may rotate. No automatic upload.", 15);
         results = text(layout, "No observations yet.", 15);
         results.setTextIsSelectable(true);
+    }
+    private void refreshIdentity() {
+        String name = identity.getString("name", "");
+        savedCollar.setText(name.isEmpty() ? "No collar remembered yet. Scan, then tap Remember my collar."
+            : "Your collar: " + name + "\nOwner-confirmed; not authenticated.\n" + identity.getString("address", ""));
+    }
+    private boolean isRemembered(Evidence e) {
+        return CollarIdentity.matches(e, identity.getString("address", ""), identity.getString("name", ""));
+    }
+    private void rememberCollar() {
+        if (scanning || probing) return;
+        List<Evidence> choices = ordered();
+        if (choices.isEmpty()) { status.setText("Scan the near position first, then select your collar by name."); return; }
+        String[] names = choices.stream().map(Evidence::title).toArray(String[]::new);
+        new AlertDialog.Builder(this).setTitle("Select your collar")
+            .setItems(names, (d, index) -> {
+                Evidence chosen = choices.get(index);
+                new AlertDialog.Builder(this).setTitle("Remember this as your collar?")
+                    .setMessage(chosen.title() + "\nConfirm this is your collar using its name in the official app and your movement test. Saved only on this phone; no connection starts.")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("This is my collar", (dialog, which) -> {
+                        identity.edit().putString("address", chosen.address).putString("name", chosen.displayName()).apply();
+                        refreshIdentity(); render();
+                    }).show();
+            }).setNegativeButton("Cancel", null).show();
+    }
+    private String fullReport() {
+        return ReportText.session(observations.values(), phase)
+            + "\nOwner-confirmed collar: " + identity.getString("name", "none")
+            + "\nNot authenticated.\n\n" + serviceReport;
+    }
+    private void inspectCollar() {
+        if (scanning || probing) return;
+        if (!acknowledgement.isChecked()) { status.setText("Confirm the collar is off the dog before connecting."); return; }
+        if (!permitted()) { requestPermissions(PERMISSIONS, 1); return; }
+        Evidence target = observations.values().stream().filter(e -> isRemembered(e) && SystemClock.elapsedRealtime() - e.lastSeenElapsed <= 60000).findFirst().orElse(null);
+        if (target == null) {
+            status.setText("Scan first (within the last minute). The remembered name and address must match a device in this session. If its address changed, confirm the collar again."); return;
+        }
+        new AlertDialog.Builder(this).setTitle("Inspect collar services?")
+            .setMessage(target.title() + "\nThis briefly connects and lists service metadata, then disconnects. No values, commands, pairing or subscriptions are requested. Keep the collar off the dog; fence settings stay unchanged. Cancel any unexpected pairing prompt. Stop if collar behavior changes.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Inspect services", (d, w) -> startProbe(target)).show();
+    }
+    private void startProbe(Evidence target) {
+        if (probing || scanning || !acknowledgement.isChecked() || !permitted() || !isRemembered(target)) return;
+        if (SystemClock.elapsedRealtime() - target.lastSeenElapsed > 60000) {
+            status.setText("Observation expired. Scan again before connecting."); return;
+        }
+        // Consume the scan after each attempt: retries require fresh observation.
+        BluetoothManager manager = getSystemService(BluetoothManager.class);
+        try {
+            BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
+            if (adapter == null || !adapter.isEnabled()) { status.setText("Bluetooth is unavailable."); return; }
+            GattInventory transport = new GattInventory(this, adapter.getRemoteDevice(target.address), probeHandler);
+            probing = true; scan.setEnabled(false); remember.setEnabled(false); inspect.setEnabled(false); forget.setEnabled(false);
+            share.setEnabled(false); setExportEnabled(false);
+            final String targetTitle = target.title();
+            serviceReport = "Service inspection in progress for " + targetTitle;
+            probe = new DiscoverySession(transport, outcome -> {
+                probing = false; probeHandler.removeCallbacksAndMessages(null);
+                serviceReport = "Service inspection target: " + targetTitle + "\n" + target.summary() + "\n" + outcome;
+                observations.clear(); phase = 0;
+                scan.setText("Scan near position · 15 seconds"); scan.setEnabled(true);
+                remember.setEnabled(true); inspect.setEnabled(true); forget.setEnabled(true);
+                setExportEnabled(true); share.setEnabled(false);
+                status.setText(outcome + "\nCopy Bluetooth report to share the result. Scan again before another connection attempt.");
+                results.setText(serviceReport);
+            });
+            status.setText("Connecting for service metadata only. Maximum 20 seconds. Stop and clear cancels.");
+            probeHandler.postDelayed(() -> cancelProbe("Connection/discovery timed out after 20 seconds."), 20000);
+            probe.start();
+        } catch (RuntimeException error) {
+            cancelProbe("Bluetooth permission or connection unavailable.");
+            status.setText("Bluetooth permission or connection unavailable. No retry was made.");
+        }
+    }
+    private void cancelProbe(String reason) {
+        if (probe != null) probe.cancel(reason);
     }
     private boolean permitted() {
         for (String permission : PERMISSIONS)
@@ -80,7 +176,7 @@ public class MainActivity extends Activity {
         return true;
     }
     private void begin() {
-        if (scanning || phase > 2) return;
+        if (scanning || probing || phase > 2) return;
         if (!acknowledgement.isChecked()) { status.setText("Confirm the off-dog setup before scanning."); return; }
         if (!permitted()) { requestPermissions(PERMISSIONS, 1); return; }
         BluetoothManager manager = getSystemService(BluetoothManager.class);
@@ -142,6 +238,7 @@ public class MainActivity extends Activity {
             if (!observations.containsKey(key) && observations.size() >= 100) return;
             Evidence evidence = observations.computeIfAbsent(key, k -> new Evidence(observations.size() + 1));
             evidence.address = key;
+            evidence.lastSeenElapsed = SystemClock.elapsedRealtime();
             evidence.add(currentPhase, result.getRssi());
             ScanRecord record = result.getScanRecord();
             if (record != null) {
@@ -179,11 +276,14 @@ public class MainActivity extends Activity {
     }
     private void render() {
         StringBuilder output = new StringBuilder();
-        for (Evidence evidence : ordered()) output.append(evidence.summary()).append("\n\n");
+        for (Evidence evidence : ordered()) {
+            if (isRemembered(evidence)) output.append("YOUR COLLAR — owner-confirmed, not authenticated\n");
+            output.append(evidence.summary()).append("\n\n");
+        }
         results.setText(output.length() == 0 ? "No advertisements received. Nothing identified." : output);
     }
     private void review() {
-        if (scanning || observations.isEmpty()) return;
+        if (scanning || probing || observations.isEmpty()) return;
         List<Evidence> list = ordered();
         String[] labels = list.stream().map(e -> e.title() + (e.followsMovement()
             ? " — follows movement; unverified" : " — unverified")).toArray(String[]::new);
@@ -198,7 +298,7 @@ public class MainActivity extends Activity {
         if (saveReport != null) saveReport.setEnabled(enabled);
     }
     private void previewReport(String report, String action) {
-        if (scanning) return;
+        if (scanning || probing) return;
         ScrollView container = new ScrollView(this);
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -278,7 +378,8 @@ public class MainActivity extends Activity {
         }
     }
     private void reset() {
-        stop(); observations.clear(); phase = 0; pendingSave = null;
+        cancelProbe("Stopped by owner."); stop(); observations.clear(); phase = 0; pendingSave = null;
+        serviceReport = "No service discovery attempted.";
         scan.setEnabled(true); scan.setText("Scan near position · 15 seconds");
         acknowledgement.setChecked(false); share.setEnabled(false);
         status.setText(STEPS[0]); results.setText("No observations yet.");
@@ -289,6 +390,7 @@ public class MainActivity extends Activity {
             "Permissions denied. No scan started. Nearby devices and precise Location permissions are required for this proximity test.");
     }
     @Override protected void onPause() {
+        cancelProbe("Discovery stopped because the app left the foreground.");
         if (scanning) {
             stop();
             observations.values().forEach(e -> e.samples.get(phase).clear());
@@ -296,5 +398,5 @@ public class MainActivity extends Activity {
         }
         super.onPause();
     }
-    @Override protected void onDestroy() { stop(); observations.clear(); super.onDestroy(); }
+    @Override protected void onDestroy() { cancelProbe("Activity closed."); stop(); observations.clear(); super.onDestroy(); }
 }

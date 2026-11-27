@@ -8,6 +8,7 @@ public final class Evidence {
     public final Set<String> services = new TreeSet<>();
     public final Map<Integer, Set<Integer>> manufacturerLengths = new TreeMap<>();
     public boolean advertisedName;
+    public long lastSeenElapsed;
     public String address = "unavailable";
     public final Set<String> names = new TreeSet<>();
     public final Map<Integer, String> manufacturerData = new TreeMap<>();
