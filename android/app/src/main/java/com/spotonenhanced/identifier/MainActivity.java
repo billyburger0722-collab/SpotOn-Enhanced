@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
             layout.setPadding(padding + bars.left, padding + bars.top, padding + bars.right, padding + bars.bottom);
             return insets;
         });
-        text(layout, "SpotOn Reports • 0.2.1", 24);
+        text(layout, "SpotOn Devices • 0.2.2", 24);
         text(layout, "Scan only: no pairing, connection, tones or fence commands. No verified Omni signature is installed. Signal changes narrow candidates; they do not prove identity.", 17);
         text(layout, "Keep the collar off the dog and fence settings unchanged. Do not move it near a fence boundary, turn it off or reset it. Stop if containment behaves unexpectedly.", 17);
         acknowledgement = new CheckBox(this);
@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
         saveReport = button(layout, "Save report as text", v -> previewReport(ReportText.session(observations.values(), phase), "save"));
         text(layout, "To send here: tap Copy Bluetooth report, confirm Copy, return to your chat and paste. You do not need a screenshot.", 16);
         share = button(layout, "Individual candidate reports", v -> review());
-        text(layout, "Android requests Nearby devices and Location for BLE scanning/proximity evidence. The app has no Internet permission, GPS access, background scan or saved scan history. Names, addresses and raw manufacturer bytes are never exported.", 15);
+        text(layout, "Android requests Nearby devices and Location for BLE scanning/proximity evidence. The app has no Internet permission, GPS access, background scan or saved scan history. Device names and Bluetooth addresses appear below and in reports, along with raw advertising data. Names are supplied by devices, not verified identities. Addresses may rotate. No automatic upload.", 15);
         results = text(layout, "No observations yet.", 15);
         results.setTextIsSelectable(true);
     }
@@ -137,18 +137,22 @@ public class MainActivity extends Activity {
     }
     private void collect(ScanResult result, int currentPhase) {
         try {
-            // Address is a transient session correlation key, never displayed, saved or exported.
+            // Address correlates advertisements for this session; it may be randomized by the device.
             String key = result.getDevice().getAddress();
             if (!observations.containsKey(key) && observations.size() >= 100) return;
             Evidence evidence = observations.computeIfAbsent(key, k -> new Evidence(observations.size() + 1));
+            evidence.address = key;
             evidence.add(currentPhase, result.getRssi());
             ScanRecord record = result.getScanRecord();
             if (record != null) {
-                evidence.advertisedName |= record.getDeviceName() != null;
+                evidence.recordName(record.getDeviceName());
                 if (record.getServiceUuids() != null)
                     record.getServiceUuids().forEach(uuid -> evidence.services.add(uuid.toString()));
+                if (record.getServiceData() != null)
+                    record.getServiceData().forEach((uuid, bytes) -> evidence.serviceData.put(uuid.toString(), Evidence.hex(bytes)));
                 android.util.SparseArray<byte[]> data = record.getManufacturerSpecificData();
                 for (int i = 0; i < data.size(); i++) {
+                    evidence.manufacturerData.put(data.keyAt(i), Evidence.hex(data.valueAt(i)));
                     evidence.manufacturerLengths.computeIfAbsent(data.keyAt(i), k -> new TreeSet<>()).add(data.valueAt(i).length);
                 }
             }
@@ -181,7 +185,7 @@ public class MainActivity extends Activity {
     private void review() {
         if (scanning || observations.isEmpty()) return;
         List<Evidence> list = ordered();
-        String[] labels = list.stream().map(e -> "Candidate " + e.label + (e.followsMovement()
+        String[] labels = list.stream().map(e -> e.title() + (e.followsMovement()
             ? " — follows movement; unverified" : " — unverified")).toArray(String[]::new);
         new AlertDialog.Builder(this).setTitle("Choose a report to review")
             .setItems(labels, (dialog, index) -> {
@@ -201,7 +205,7 @@ public class MainActivity extends Activity {
         int pad = (int)(16 * getResources().getDisplayMetrics().density);
         content.setPadding(pad,pad,pad,pad);
         container.addView(content);
-        text(content, "Review before exporting. Service UUIDs may be identifying; share privately.", 16);
+        text(content, "Report includes device names, Bluetooth addresses and advertising payloads. Nothing is uploaded automatically.", 16);
         TextView body = text(content, report, 15);
         body.setTextIsSelectable(true);
         String title = action.equals("copy") ? "Copy report" : action.equals("save") ? "Save report" : "Share report";

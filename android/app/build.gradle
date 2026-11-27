@@ -3,11 +3,11 @@ android {
     namespace 'com.spotonenhanced.identifier'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.spotonenhanced.identifier.reports'
+        applicationId 'com.spotonenhanced.identifier.devices'
         minSdk 31
         targetSdk 35
-        versionCode 2
-        versionName '0.2.1-research'
+        versionCode 3
+        versionName '0.2.2-research'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

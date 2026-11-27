@@ -1,12 +1,12 @@
 # Sharing Bluetooth reports
 
-## Android: SpotOn Reports 0.2.1
+## Android: SpotOn Devices 0.2.2
 
 Download the new research APK from the preview page. It installs alongside the
-older SpotOn Identifier, under a separate application ID, because the earlier
+older SpotOn Identifier and SpotOn Reports, under a separate application ID, because the earlier
 debug build's signing key was ephemeral. Do not uninstall the older app to install
 this one. Existing in-memory scans are not transferred between apps; a fresh scan
-in SpotOn Reports is needed for a new report.
+in SpotOn Devices is needed for a new report.
 
 After scanning, tap **Copy Bluetooth report**, review the text, then confirm
 **Copy report**. Return to this chat and paste it into the message box. A status
@@ -20,12 +20,15 @@ recreates the app during export, it may lose the in-memory snapshot and asks for
 a retry instead of claiming success.
 
 Whole-session reports include position count, observed-device count and movement
-candidate count, even for empty/partial scans. Up to ten candidates are included,
-ordered by movement contrast; the report explicitly says when it is truncated.
-Use **Individual candidate reports** for any candidate omitted from that summary.
+candidate count, even for empty/partial scans. All observed devices (up to the scan limit of 100) are included, ordered by movement
+contrast. Individual candidate reports remain available for shorter messages.
 
-Raw addresses, names, manufacturer bytes and GPS remain omitted. Service UUIDs
-can be identifying; review and share privately. Copy puts the reviewed report on
+Advertised names, Bluetooth addresses, service UUIDs, latest manufacturer payloads
+and latest service data are displayed and exported. Names are self-advertised and
+addresses may rotate; neither authenticates Omni. Devices without names are marked
+unknown. Up to eight distinct names per device are retained. Control characters
+in names are escaped to prevent forged report lines. No GPS or account login is
+collected. Copy puts the reviewed report on
 the system clipboard (marked sensitive for supported Android versions); saved or
 shared copies remain outside the app until you delete them. No automatic upload.
 
@@ -38,7 +41,7 @@ that browser session only; they cannot read the native app's scan results.
 
 ## Validation boundary
 
-Report formatting is unit-tested for empty, partial, bounded and candidate reports.
+Report formatting is unit-tested for empty, partial, all-device and candidate reports, including name control-character escaping and full advertising fields.
 Browser clipboard and share failure handling are exercised with mocked APIs.
 Native Android clipboard, share targets and document providers still need testing
 on the user's device. No real Bluetooth observations are used in automated tests.

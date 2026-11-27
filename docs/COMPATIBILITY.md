@@ -61,3 +61,7 @@ Keep private model/firmware notes in ignored private/. Do not publish captures,
 serials, names, addresses or location. Inspect only documented read services.
 This release cannot enumerate proprietary services because none are allowlisted.
 No active-fence command experiment is justified by the evidence so far.
+
+## Android 0.2.2 device details
+
+Scan advertisements expose names only when advertised; unnamed devices cannot be identified by this app. Addresses can rotate. Manufacturer/service data are evidence, not authenticated product identity. No verified Omni protocol or signature has been added.

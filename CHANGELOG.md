@@ -41,3 +41,9 @@
 - Android package is now SpotOn Reports, installed alongside the earlier debug
   utility so installation does not require deleting its current scan.
 - Four report-formatting JVM tests and four browser-sharing behavior tests added.
+
+## 0.2.2 Android device details
+
+- Display and export advertised names, Bluetooth addresses, latest manufacturer and service payloads. Include all observed devices, not only ten.
+- Named candidate picker; explicitly unknown unnamed devices; retain unverified Omni status. Escape control characters in names.
+- Separate SpotOn Devices installation because previous CI debug keys were ephemeral. No connections, writes or containment changes.

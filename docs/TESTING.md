@@ -102,3 +102,7 @@ completed file download was not verified in that UI check.
 
 APK SHA-256: b20c455a854811e3861565fa0faff559e589a8bedb8165b8468c311eb725598e
 Artifact ZIP digest matched GitHub's recorded digest before extraction.
+
+## Android 0.2.2 device details
+
+Added synthetic tests for full names/addresses/payload export, all-device inclusion, unnamed fallback, bounded names and control-character escaping. No user Bluetooth report is stored in the repository. Build, lint and JVM validation pending CI. Physical Android UI and Omni identity remain hardware-dependent.

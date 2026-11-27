@@ -33,3 +33,7 @@ Branch: development/safe-bluetooth-foundation. Main and upstream license preserv
 
 Release gate: automated checks pass, private fixture audit, cloud regressions,
 dated hardware evidence for each claimed capability. Merge/release is later work.
+
+### Device detail export (0.2.2)
+
+Implemented names, addresses and advertising payload display/export with all observed devices included. Next hardware milestone: inspect the movement-matched device name and repeatable advertising evidence; do not equate these with authentication.
