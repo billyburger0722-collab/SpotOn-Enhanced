@@ -7,7 +7,7 @@
 - Added responsive local Web Bluetooth discovery/connection diagnostics.
 - Added guarded standard battery read, disconnect cleanup, timeouts and
   identifier-free reports. No proprietary services or command writes.
-- Added loopback-only static server, 16 Node tests, 3 fence decoder regressions
+- Added loopback-only static server, 17 Node tests, 3 fence decoder regressions
   and CI test workflow alongside existing HACS/Hassfest validation.
 - Added HA recorder/map dashboard example, roadmap, compatibility evidence,
   Android/LoRa evaluation, security guidance and off-dog testing procedure.

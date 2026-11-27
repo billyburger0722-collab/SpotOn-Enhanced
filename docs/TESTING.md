@@ -20,10 +20,10 @@ Python was invoked from the installed Python314 directory.
 
 ## Record: 2026-11-27
 
-- 16 Node tests PASS: chooser permission scope, no auto-connect, acknowledgement,
+- 17 Node tests PASS: chooser permission scope, no auto-connect, acknowledgement,
   battery read allowlist, malformed values, unavailable service, permission/error
   redaction, unsupported browser, concurrency, timeout, late connection cleanup,
-  disconnect during read, and loopback server access restrictions.
+  disconnect during read, cancellation before connect starts, and loopback server access restrictions.
 - 3 Python tests PASS: synthetic fence ring closure / coordinate ordering,
   malformed/truncated input and out-of-range coordinates.
 - JS syntax and Python compile checks PASS.

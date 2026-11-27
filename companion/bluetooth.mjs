@@ -109,7 +109,10 @@ export class BluetoothDiagnostics {
     this.#emit({ connection: "connecting", error: null });
     let abandoned = false;
     try {
-      const pending = Promise.resolve().then(() => device.gatt.connect()).then(server => {
+      const pending = Promise.resolve().then(() => {
+        if (epoch !== this.#epoch) throw fail("InvalidStateError");
+        return device.gatt.connect();
+      }).then(server => {
         if (abandoned || epoch !== this.#epoch) {
           try { server.disconnect(); } catch { /* best effort */ }
           return null;

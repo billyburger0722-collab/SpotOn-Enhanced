@@ -182,3 +182,14 @@ test("battery timeout releases connection without retry", async () => {
   assert.match(f.diagnostics.report().error, /timed out/);
   assert.equal(f.diagnostics.busy, false);
 });
+
+test("immediate cancellation never starts the queued connection", async () => {
+  const f = fixture();
+  await f.diagnostics.select();
+  const pending = f.diagnostics.connect({ offDogConfirmed: true });
+  f.diagnostics.disconnect();
+  await pending;
+  assert.equal(f.calls.includes("connect"), false);
+  assert.equal(f.diagnostics.report().connection, "disconnected");
+  assert.equal(f.diagnostics.busy, false);
+});
