@@ -1,0 +1,14 @@
+{
+  "name": "spoton-enhanced-companion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check companion/app.mjs && node --check companion/bluetooth.mjs && node --check tools/serve.mjs"
+  }
+}

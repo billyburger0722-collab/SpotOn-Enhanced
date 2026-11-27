@@ -1,0 +1,36 @@
+# Roadmap
+
+Branch: development/safe-bluetooth-foundation. Main and upstream license preserved.
+
+## M1: foundation
+- [x] Architecture audit and separate companion test harness.
+- [x] User-selected BLE discovery, explicit connection and bounded diagnostics.
+- [x] Optional standard battery read and sanitized reports.
+- [x] Technical evidence, compatibility matrix, security and bench procedure.
+- [ ] Android browser and off-dog hardware validation.
+
+## M2: protocol evidence (hardware/vendor dependent)
+- Privately record exact model, firmware and OS; distinguish BLE from Classic.
+- Obtain supported UUIDs, authentication and telemetry contract from vendor.
+- Verify connection does not interfere with active containment. Never deactivate
+  a fence to enable discovery; stop if official pairing requires that.
+- Establish semantics for GPS, battery and live fence status.
+- Only implement audible tones after a documented authorized protocol and
+  off-dog bench validation. Warning, vibration, recall and correction stay disabled.
+- Evaluate manual feedback with fence active per model; no subscription bypass.
+
+## M3: HA telemetry reliability
+- Setup/unload/auth retry/WebSocket regression tests.
+- Overall deadlines, diagnostic redaction and response shape validation.
+- Source/timestamp/staleness-aware connection and fence status entities.
+- Opt-in recorder history, retention and deletion documentation.
+- Local GPS only if a vendor-supported authorized read protocol is established.
+
+## M4: Android and independent tracking
+- Android Chrome permission denial, app switching, radio loss and screen lock tests.
+- Evaluate Kotlin and CompanionDeviceManager; no standalone APK is implemented.
+- Separate GNSS plus LoRa tracker/receiver feasibility; no collar modification.
+
+Release gate: automated checks pass, private fixture audit, cloud regressions,
+dated hardware evidence for each claimed capability. Merge/release is later work.
+
