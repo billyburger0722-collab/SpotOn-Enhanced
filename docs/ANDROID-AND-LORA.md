@@ -2,6 +2,9 @@
 
 ## Android
 
+For the hosted Omni bench test, use [the phone test guide](PHONE-TEST.md).
+
+
 The first deliverable is a responsive browser companion, not a standalone APK or
 installable offline PWA. No service worker is installed. Android Chrome is the
 initial target because its documented Web Bluetooth support allows a chooser and
