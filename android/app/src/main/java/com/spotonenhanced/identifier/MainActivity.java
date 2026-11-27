@@ -11,6 +11,8 @@ import android.view.*;
 import android.widget.*;
 import java.util.*;
 
+// Bluetooth access is gated by permitted() and catches permission revocation.
+@android.annotation.SuppressLint("MissingPermission")
 public class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Evidence> observations = new LinkedHashMap<>();
@@ -42,11 +44,16 @@ public class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
+
         ScrollView scroll = new ScrollView(this);
         LinearLayout layout = new LinearLayout(this); layout.setOrientation(LinearLayout.VERTICAL);
         int padding = (int)(20 * getResources().getDisplayMetrics().density);
         layout.setPadding(padding, padding, padding, padding); scroll.addView(layout); setContentView(scroll);
+        scroll.setOnApplyWindowInsetsListener((view, insets) -> {
+            android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars());
+            layout.setPadding(padding + bars.left, padding + bars.top, padding + bars.right, padding + bars.bottom);
+            return insets;
+        });
         text(layout, "SpotOn Identifier • research", 24);
         text(layout, "Scan only: no pairing, connection, tones or fence commands. No verified Omni signature is installed. Signal changes narrow candidates; they do not prove identity.", 17);
         text(layout, "Keep the collar off the dog and fence settings unchanged. Do not move it near a fence boundary, turn it off or reset it. Stop if containment behaves unexpectedly.", 17);
