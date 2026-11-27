@@ -20,3 +20,15 @@
   HTTPS enforced; main and the HA integration remain unchanged.
 - Added the Omni phone bench-test guide. Verified deployed assets match local
   source and the hosted UI initializes. Physical collar compatibility is pending.
+
+## 0.2.0-research — Android identification collector
+
+- Added Android 12+ foreground BLE scan utility with three timed near/away/near
+  measurements, manufacturer ID/length and service UUID evidence.
+- No GATT connections, pairing, network permission, GPS API or collar commands.
+- Explicit report review/share; addresses stay in session memory, raw names and
+  manufacturer bytes are not exported. Stop/clear removes the session.
+- Movement candidates remain unverified. No authoritative Omni-specific signature
+  was established from public sources; owner-attributed bench evidence is required.
+- Added seven JVM heuristic tests, Android CI build/lint and a local safety-policy
+  check. Physical Android and collar tests are still pending.

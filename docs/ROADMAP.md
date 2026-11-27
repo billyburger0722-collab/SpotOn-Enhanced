@@ -28,7 +28,7 @@ Branch: development/safe-bluetooth-foundation. Main and upstream license preserv
 
 ## M4: Android and independent tracking
 - Android Chrome permission denial, app switching, radio loss and screen lock tests.
-- Evaluate Kotlin and CompanionDeviceManager; no standalone APK is implemented.
+- Scan-only Android Java collector implemented; verify on hardware, then evaluate CompanionDeviceManager for future authorized connections.
 - Separate GNSS plus LoRa tracker/receiver feasibility; no collar modification.
 
 Release gate: automated checks pass, private fixture audit, cloud regressions,

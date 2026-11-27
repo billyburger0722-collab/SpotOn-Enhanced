@@ -21,7 +21,7 @@ Battery Service can be read, if the device exposes it. Never deactivate a fence
 to connect. Device names are not proof of identity.
 
 For Android, see [setup and native-app evaluation](docs/ANDROID-AND-LORA.md).
-No standalone APK is available. The server binds to loopback, not the LAN.
+A separate Android 12+ scan-only research collector is documented in [Omni identification](docs/OMNI-IDENTIFICATION.md). It narrows candidates without claiming verified Omni identity. The browser server binds to loopback, not the LAN.
 
 ## Development and evidence
 

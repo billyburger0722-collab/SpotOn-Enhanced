@@ -17,7 +17,7 @@ Implemented means code exists and mock tests pass, not hardware compatibility.
 | Dedicated alert / warning tones | No verified command UUID/payload/authentication | Disabled |
 | Vibration / correction | No verified safe command protocol | Disabled |
 | Recall / manual feedback with fence active, no subscription | Current vendor material places these in cellular features | Unsupported by evidence; disabled |
-| Standalone Android APK | Architecture evaluated; no native project built | Planned after protocol evidence |
+| Standalone Android collector | Scan-only Android 12+ research app; see OMNI-IDENTIFICATION.md | Build validation tracked in TESTING.md; hardware unverified |
 | LoRa tracking | Separate GNSS tracker + receiver concept | Not implemented; independent of SpotOn |
 
 ## Model and platform matrix

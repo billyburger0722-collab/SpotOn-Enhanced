@@ -18,7 +18,7 @@ Alternatively deploy only companion/ to a trusted HTTPS origin under your contro
 The loopback server intentionally does not bind to the LAN; plain HTTP on a LAN
 IP does not meet the secure-context requirement. Never bypass TLS warnings.
 
-A native Kotlin application becomes useful for foreground GATT lifecycle control,
+A separate Java scan-only Android 12+ research app is now implemented in android/; see [identification evidence](OMNI-IDENTIFICATION.md). It collects advertisements without connecting. A future native Kotlin application becomes useful for foreground GATT lifecycle control,
 CompanionDeviceManager association and richer diagnostics, but cannot create a
 missing vendor protocol. Use Android scan/connect permissions appropriate to the
 OS, explicit association, no silent pairing, no background tracking by default.

@@ -31,3 +31,11 @@ model-specific side effects have not been excluded.
 
 Report vulnerabilities privately to the repository owner through an available
 private channel; do not include credentials or precise location in public issues.
+
+## Android collector privacy
+
+The separate Android 12+ utility has no INTERNET permission and no GATT connection
+or pairing code. Android Nearby devices and Location permissions support scan and
+proximity evidence; no GPS API is called. Reports omit addresses, raw names and
+raw manufacturer bytes, but advertised UUIDs may still identify a device. Review
+and share privately. No automatic upload, persistence or backup is enabled.
