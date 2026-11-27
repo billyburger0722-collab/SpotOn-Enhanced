@@ -74,3 +74,15 @@ companion-only branch. HTTPS index.html, app.mjs, bluetooth.mjs and style.css
 returned HTTP 200 and matched the tested local files. Hosted desktop Chrome
 initialized successfully with controls disabled. All 17 Node tests passed again.
 This verifies hosting only; physical Omni and Android testing remain pending.
+
+## Android signature collector build — 2026-11-27
+
+GitHub Actions run 46054589445 passed testDebugUnitTest, lintDebug and assembleDebug
+for source d6e236f2e96ff231db122174424a8f2c5d6b1cc7. Seven JVM tests passed. Lint had zero blocking
+errors and 20 warnings (SDK target, data extraction configuration, icon and text
+localization). No emulator/physical Android launch or Omni scan has been verified.
+18 local Node tests passed, including the no-network/no-connection policy check.
+
+APK SHA-256: 6021341980126cbe642b8b1da17262e1d5abfdf59b9c52b4fadde2cdbe6c5d0c
+The downloaded artifact ZIP matched GitHub's recorded SHA-256 before extraction.
+This is a debug-signed research build; physical scan results remain pending.
