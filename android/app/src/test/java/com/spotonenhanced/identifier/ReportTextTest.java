@@ -23,8 +23,8 @@ public class ReportTextTest {
         String text = ReportText.session(list,3);
         assertTrue(text.contains("Observed devices: 12"));
         assertTrue(text.contains("All observed devices"));
-        assertTrue(text.indexOf("Candidate 12") < text.indexOf("Candidate 1 â€”"));
-        assertFalse(text.contains("Candidate 11 â€”"));
+        assertTrue(text.indexOf("Candidate 12 \u2014") < text.indexOf("Candidate 1 \u2014"));
+        assertTrue(text.contains("Candidate 11 \u2014"));
     }
     @Test public void candidateReportContainsEvidenceAndNoOtherCandidates() {
         Evidence e = new Evidence(2);
