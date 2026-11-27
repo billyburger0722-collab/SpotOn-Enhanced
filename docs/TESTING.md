@@ -117,4 +117,6 @@ Published APK: `spoton-devices-0.2.2.apk`; SHA256 `a485b115a87476ea1dd9ca807dfd9
 
 ## 0.4.0 read experiment
 
-Owner reports 0.3.0 service discovery succeeded with no abnormal behavior observed; containment continuity was not independently verified. No personal report or device identifiers committed. Added seven read-session tests for allowlist, sequencing, duplicates, errors, cancellation, rejected reads, null/oversized values and metadata-only mode. 22 local Node tests passed. Android CI pending. Real reads, UI and Android pairing behavior remain hardware-dependent.
+Owner reports 0.3.0 service discovery succeeded with no abnormal behavior observed; containment continuity was not independently verified. No personal report or device identifiers committed. Added seven read-session tests for allowlist, sequencing, duplicates, errors, cancellation, rejected reads, null/oversized values and metadata-only mode. 22 local Node tests passed. Android CI run 46077946943 (commit bcfa662) passed: 29 JVM tests, zero failures, APK build and lint completed (36 non-blocking warnings). Artifact ZIP digests verified. Real reads, UI and Android pairing behavior remain hardware-dependent.
+
+0.4.0 APK SHA256: `5ed9a7270eef234cb1e2ece578c291b78b1cd38e9bc132f1bfbbeb36f49064f0`. Main, existing HA code and license unchanged; earlier APK links preserved.
