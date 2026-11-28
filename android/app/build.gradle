@@ -3,11 +3,25 @@ android {
     namespace 'com.spotonenhanced.identifier'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.spotonenhanced.identifier.reader'
+        applicationId 'com.spotonenhanced.companion'
         minSdk 31
         targetSdk 35
-        versionCode 5
-        versionName '0.4.0-research'
+        versionCode 6
+        versionName '0.5.0-research'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('SPOTON_KEYSTORE_PATH')) {
+                storeFile file(System.getenv('SPOTON_KEYSTORE_PATH'))
+                storePassword System.getenv('SPOTON_KEY_PASSWORD')
+                keyAlias 'spoton-companion'
+                keyPassword System.getenv('SPOTON_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.release }
+        debug { applicationIdSuffix '.debug' }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

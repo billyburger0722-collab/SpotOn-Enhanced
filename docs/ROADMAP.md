@@ -51,3 +51,7 @@ Implemented explicit off-dog six-read test, preserving unknown semantics. Next m
 - Completed: owner-run discovery, 11-service inventory, six successful reads; observed serial/address correlations and candidate software format recorded without personal data.
 - Added: offline decoder with synthetic tests; current compatibility matrix and unsent vendor protocol request.
 - Next: obtain a justified read-only telemetry mapping before expanding hardware tests. No new read target selected solely from property flags. User need not run another scan now.
+
+### 0.5.0 Companion usability
+
+Implemented single-scan discovery, remembered-collar priority, short reports, interpreted device-info labels and dedicated release signing. Future updates keep app identity and signing key. Next checks: physical UI and in-place update behavior; telemetry still awaits protocol evidence.

@@ -77,3 +77,7 @@ The six read-only characteristics of observed service 10ad0000-57a7-4e61-9b8c-81
 ## Current evidence after owner tests
 
 Serial and address correlate on one device; software-version parsing is tentative. App version is distinct from collar software. No further service read has a verified semantic contract. See OMNI-PROTOCOL-EVIDENCE.md and the unsent VENDOR-PROTOCOL-REQUEST.md.
+
+## 0.5.0 Companion
+
+Android 12+; new stable package for future updates. One-time installation and collar confirmation required from previous debug apps. One scan replaces the default three-phase flow; hardware functionality and six-read allowlist unchanged. See ANDROID-UPDATES.md.

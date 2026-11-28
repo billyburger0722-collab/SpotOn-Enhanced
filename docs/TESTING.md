@@ -124,3 +124,7 @@ Owner reports 0.3.0 service discovery succeeded with no abnormal behavior observ
 ## Device-information evidence review
 
 Owner reported 6/6 successful reads with no abnormal behavior noticed. This does not verify containment continuity or operation without a cellular plan (plan state unknown). Serial/address match one collar; software candidate matches official 1.5.3.0. No personal values stored in fixtures. Offline decoder adds four synthetic tests covering interpretation labels, unknown fields/lengths, malformed/duplicate records and other-service exclusion. All 26 Node tests pass. Android code/read allowlist unchanged, so no new APK build is required.
+
+## 0.5.0 Companion
+
+26 local Node tests passed. Four new JVM cases exercise unsigned serial decoding, exact address length/order, tentative software version and unknown-field handling with synthetic bytes. Existing read allowlist and limits unchanged. CI compilation, release signing, lint and certificate checks pending. Physical UI and upgrade install remain unverified.

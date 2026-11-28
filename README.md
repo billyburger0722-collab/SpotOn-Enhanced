@@ -105,3 +105,7 @@ High-level flow:
 ### Android collar service exploration
 
 [SpotOn Explorer instructions](docs/OWNER-COLLAR-DISCOVERY.md): remember an owner-confirmed collar locally, then explicitly inspect its service metadata off-dog. Connection behavior on Omni still requires hardware validation. No collar commands or characteristic value operations.
+
+### Install and update the Android companion
+
+[Companion installation and stable updates](docs/ANDROID-UPDATES.md). The default flow is Find my collar, remember it once, then explicit diagnostics. No GPS/fence/control support is implied.

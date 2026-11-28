@@ -63,3 +63,9 @@ Separate SpotOn Reader app adds an explicit six-characteristic read allowlist un
 - Record owner-run Omni successes and bounded device-information interpretations; correct stale compatibility claims.
 - Add offline decoder and synthetic tests, without expanding collar reads.
 - Document remaining service investigation and an unsent vendor protocol request. No new APK or verified GPS/battery/control feature.
+
+## 0.5.0 Companion usability and stable signing
+
+- Single Find my collar scan by default; optional movement test; prioritize remembered collar.
+- Short collar-only reports, UTC timestamps, explicit connection outcome and tentative device-info labels. Full diagnostics retained.
+- Stable Companion application ID and dedicated signed release builds; separate debug ID, no signing secrets on PRs, pinned certificate verification. One new installation is required from old debug apps.

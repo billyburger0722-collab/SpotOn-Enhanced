@@ -34,6 +34,7 @@ public final class DiscoverySession {
                 if (value == null || value.length > 512) { finish("Read stopped: missing or oversized value."); return; }
                 values.append(id).append(" UNKNOWN; bytes=").append(value.length)
                     .append("; hex=").append(Evidence.hex(value)).append('\n');
+                values.append(DeviceInfo.describe(id, value)).append('\n');
                 readIndex++;
                 nextRead();
             })) finish("Read not started: missing, ambiguous or changed read-only characteristic, or Android rejected the operation: " + id);
