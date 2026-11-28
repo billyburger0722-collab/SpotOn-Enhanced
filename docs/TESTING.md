@@ -127,4 +127,6 @@ Owner reported 6/6 successful reads with no abnormal behavior noticed. This does
 
 ## 0.5.0 Companion
 
-26 local Node tests passed. Four new JVM cases exercise unsigned serial decoding, exact address length/order, tentative software version and unknown-field handling with synthetic bytes. Existing read allowlist and limits unchanged. CI compilation, release signing, lint and certificate checks pending. Physical UI and upgrade install remain unverified.
+26 local Node tests passed. Four new JVM cases exercise unsigned serial decoding, exact address length/order, tentative software version and unknown-field handling with synthetic bytes. Existing read allowlist and limits unchanged. CI run 46093437643 (commit 3ca4850) passed compilation, 33 JVM tests, debug/release lint (37 warnings each; no blocking errors), release signing and pinned certificate verification. Artifact ZIP digests verified. Physical UI and upgrade install remain unverified.
+
+0.5.0 APK SHA256: `43f67f0884a41d777a0994e53096de4e7d7d9584eed3e2c8f460e96ad318f864`. Signing fingerprint matches ANDROID-UPDATES.md. No private signing material or device identifiers committed. HA code, main and license unchanged.
