@@ -383,7 +383,7 @@ public class MainActivity extends Activity {
             intent.putExtra(Intent.EXTRA_TEXT, report);
             startActivity(Intent.createChooser(intent, "Share Bluetooth report"));
         } catch (ActivityNotFoundException | SecurityException error) {
-            status.setText("No sharing app is available. Use Copy Bluetooth report instead.");
+            status.setText("No sharing app is available. Use Copy collar report instead.");
         }
     }
     private void saveText(String report) {
@@ -396,7 +396,7 @@ public class MainActivity extends Activity {
             startActivityForResult(intent, SAVE_REPORT);
         } catch (ActivityNotFoundException | SecurityException error) {
             pendingSave = null;
-            status.setText("File picker unavailable. Use Copy Bluetooth report instead.");
+            status.setText("File picker unavailable. Use Copy collar report instead.");
         }
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
@@ -418,13 +418,13 @@ public class MainActivity extends Activity {
             output.flush();
             status.setText("Report saved as text. You can attach that file or open it and copy its text.");
         } catch (java.io.IOException | SecurityException error) {
-            status.setText("Could not save the report. The chosen file may be incomplete. Use Copy Bluetooth report instead.");
+            status.setText("Could not save the report. The chosen file may be incomplete. Use Copy collar report instead.");
         }
     }
     private void reset() {
         cancelProbe("Stopped by owner."); stop(); observations.clear(); phase = 0; pendingSave = null;
         serviceReport = "No service discovery attempted."; completedScan = "";
-        scan.setEnabled(true); scan.setText("Scan near position · 15 seconds");
+        scan.setEnabled(true); scan.setText(movement.isChecked() ? "Scan near position · 15 seconds" : "Find my collar · 15 seconds");
         acknowledgement.setChecked(false); share.setEnabled(false);
         connectionState = "Disconnected — no test since clear";
         collarEvidence = "No collar observation recorded."; reportTime = "Not scanned";
