@@ -1,5 +1,7 @@
 # Stable Android app and updates — 0.5.0
 
+**0.6.0** uses the same package and signing identity with version code 7. See [offline battery and fence comparison](ANDROID-STATUS.md). The 0.5.0 notes below describe the original baseline.
+
 The continuing app is **SpotOn Companion**, application ID `com.spotonenhanced.companion`. Install 0.5.0 once alongside earlier Identifier/Reports/Devices/Explorer/Reader apps. Earlier versions used ephemeral debug certificates, so their app-private remembered identity cannot be transferred silently. Select and remember your collar once in Companion. Future signed Companion updates preserve preferences when installed over the same package; uninstalling or clearing app data removes them. Physical upgrade installation has not yet been exercised.
 
 Release APKs use a dedicated RSA signing key, not the CI debug key. The encrypted PKCS12 backup and password are in the owner's ignored `private/signing/` directory with inheritance removed and access restricted to the current Windows account. They must be backed up securely; losing both the local key and recoverable signing material prevents normal future updates. Never commit, attach, print or upload these files as build artifacts.

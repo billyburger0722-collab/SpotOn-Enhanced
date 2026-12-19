@@ -1,5 +1,7 @@
 # Omni protocol evidence — 2026-11-27
 
+**Follow-up** — [Companion 0.6.0](ANDROID-STATUS.md) adds two separate opt-in test plans after the support response. Earlier decisions below describe the 0.4.0 evidence. No vendor field mapping has been verified.
+
 ## Scope and hardware record
 
 Owner-supplied Android reports show BLE discovery, an explicitly selected GATT connection, 11 services, and successful reads of the six allowlisted characteristics on one owner-confirmed Omni. The owner reports software 1.5.3.0 and official phone app 2.1.4. These are different version domains. Android model/OS, hardware revision, cellular-plan state, independent containment continuity and behavior on other collars remain unverified. No visible abnormal behavior was reported during discovery or reads; this is an observation, not a containment safety certification.

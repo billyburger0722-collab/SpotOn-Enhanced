@@ -1,5 +1,9 @@
 # Changelog
 
+## Companion 0.6.0 research
+
+Separate standard battery read and experimental offline comparison with manually entered battery and fence references. Added snapshot-only sharing. No fence decoder or controls.
+
 ## 0.1.0-dev — 2026-11-27
 
 - Audited upstream d42ec53 and created a separate development branch.

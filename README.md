@@ -1,5 +1,7 @@
 # SpotOn Enhanced (development)
 
+[Android Companion 0.6.0 testing guide](docs/ANDROID-STATUS.md) · Bluetooth comparison only. Fence status remains unverified.
+
 An enhanced fork of [bjudson1/ha-spoton](https://github.com/bjudson1/ha-spoton).
 The original Home Assistant integration and MIT license are preserved.
 

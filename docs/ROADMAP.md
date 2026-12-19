@@ -1,5 +1,9 @@
 # Roadmap
 
+## 0.6.0 comparison milestone
+
+Next check independent off-dog observations at different ordinary charge levels. Keep fence unknown pending reliable mapping and safety evidence. See [protocol](ANDROID-STATUS.md).
+
 Branch: development/safe-bluetooth-foundation. Main and upstream license preserved.
 
 ## M1: foundation

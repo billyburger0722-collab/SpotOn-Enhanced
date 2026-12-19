@@ -10,14 +10,14 @@ See [protocol evidence](OMNI-PROTOCOL-EVIDENCE.md). Other models, telemetry and 
 | Cloud location history | New example uses HA recorder and map history | Configuration example; requires local setup |
 | BLE discovery | Browser chooser; name prefixes are hints, optional all-device chooser | Implemented; identity unverified |
 | BLE connection | Explicit off-dog acknowledgement, timeout, disconnect | Owner report confirms one Omni connection; containment continuity unverified |
-| BLE battery | Only standard 0x180F / 0x2A19 read | Implemented conditionally; SpotOn support unknown |
+| BLE battery | Standard 0x180F / 0x2A19 only for decoded percentage | Implemented conditionally; SpotOn support unknown |
 | BLE RSSI / raw advertising / full service inventory | Android collector and GATT inventory | Owner-run reports received; 11 services enumerated |
 | Local GPS coordinates | No supported vendor read contract established | Unavailable |
 | Local fence state | No supported read protocol established | Unknown; never infer from BLE connection |
 | Dedicated alert / warning tones | No verified command UUID/payload/authentication | Disabled |
 | Vibration / correction | No verified safe command protocol | Disabled |
 | Recall / manual feedback with fence active, no subscription | Current vendor material places these in cellular features | Unsupported by evidence; disabled |
-| Standalone Android research app | Reader 0.4.0: scan, owner confirmation, inventory, six allowlisted reads | Six reads succeeded on one owner-confirmed Omni; meanings bounded by evidence |
+| Standalone Android research app | [Companion 0.6.0](ANDROID-STATUS.md) adds four experimental comparison reads to earlier diagnostics | Earlier six device-info reads succeeded on one Omni. New comparison untested on hardware |
 | LoRa tracking | Separate GNSS tracker + receiver concept | Not implemented; independent of SpotOn |
 
 ## Model and platform matrix

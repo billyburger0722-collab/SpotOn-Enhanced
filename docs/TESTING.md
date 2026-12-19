@@ -1,4 +1,9 @@
 # Testing and bench records
+## Companion 0.6.0 (version code 7)
+
+[Android run 50520323660](https://github.com/billyburger0722-collab/SpotOn-Enhanced/actions/runs/50520323660) on dd7fc71 passed 38 unit tests, debug and release lint gates, packaging and pinned signing verification. 26 local Node tests passed. Release APK SHA256 is 690108521a1501a57d8e182a63075a50c061c6687bd6b4c403da08d08fedbcb7.
+
+New synthetic tests cover flags and targets, standard percentage validation, comparison output, denial and invalid input. No phone upgrade, Omni comparison read, subscription-free access or containment continuity has been verified. See [test procedure](ANDROID-STATUS.md).
 
 ## Reproduce offline checks
 
