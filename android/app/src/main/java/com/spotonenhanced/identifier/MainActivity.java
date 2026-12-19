@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private String serviceReport = "No service discovery attempted.";
     private TextView savedCollar;
     private Button remember, inspect, forget, readValues;
+    private String snapshot;
     private String completedScan = "";
     private SharedPreferences identity;
     private CheckBox movement;
@@ -72,8 +73,8 @@ public class MainActivity extends Activity {
             layout.setPadding(padding + bars.left, padding + bars.top, padding + bars.right, padding + bars.bottom);
             return insets;
         });
-        text(layout, "SpotOn Companion • 0.5.0", 24);
-        text(layout, "Scan first, then optionally inspect services on your owner-confirmed collar. Optional six-value read test. No tones, corrections, fence commands or writes. Owner confirmation is not Bluetooth authentication.", 17);
+        text(layout, "SpotOn Companion • 0.6.0", 24);
+        text(layout, "Check SpotOn first for battery and fence, then return here and scan. Bluetooth only. Experimental results cannot confirm containment. No tones, corrections, fence commands or writes. Owner confirmation is not Bluetooth authentication.", 17);
         text(layout, "Keep the collar off the dog and fence settings unchanged. Do not move it near a fence boundary, turn it off or reset it. Stop if containment behaves unexpectedly.", 17);
         acknowledgement = new CheckBox(this);
         acknowledgement.setText("The collar is off the dog and all test positions are safely inside the existing fence.");
@@ -91,6 +92,9 @@ public class MainActivity extends Activity {
             scan.setText(checked ? "Scan near position · 15 seconds" : "Find my collar · 15 seconds");
         });
         remember = button(layout, "Remember my collar", v -> rememberCollar());
+        button(layout, "Compare battery & fence", v -> inspectCollar(false, true));
+        button(layout, "Check standard BLE battery", v -> inspectCollar(false, false));
+        text(layout, "Comparison uses the readings you enter from SpotOn. The standard test needs Battery Service 180F, absent in the earlier Omni scan.", 15);
         inspect = button(layout, "Inspect remembered collar services", v -> inspectCollar(false));
         readValues = button(layout, "Read six unknown values", v -> inspectCollar(true));
         forget = button(layout, "Forget remembered collar", v -> {
@@ -135,8 +139,9 @@ public class MainActivity extends Activity {
             }).setNegativeButton("Cancel", null).show();
     }
     private String collarReport() {
+        if (snapshot != null) return snapshot;
         Evidence current = observations.values().stream().filter(this::isRemembered).findFirst().orElse(null);
-        return "SpotOn Companion 0.5.0 — collar report\nCaptured: " + reportTime
+        return "SpotOn Companion 0.6.0 — collar report\nCaptured: " + reportTime
             + "\nOwner-confirmed collar: " + identity.getString("name", "none")
             + "\nIdentity is not authenticated.\nConnection: " + connectionState
             + "\nBattery / GPS / fence status: unknown\n"
@@ -147,7 +152,8 @@ public class MainActivity extends Activity {
             + "\nOwner-confirmed collar: " + identity.getString("name", "none")
             + "\nNot authenticated.\n\n" + serviceReport;
     }
-    private void inspectCollar(boolean reading) {
+    private void inspectCollar(boolean reading) { inspectCollar(reading, null); }
+    private void inspectCollar(boolean reading, Boolean compare) {
         if (scanning || probing) return;
         if (!acknowledgement.isChecked()) { status.setText("Confirm the collar is off the dog before connecting."); return; }
         if (!permitted()) { requestPermissions(PERMISSIONS, 1); return; }
@@ -155,12 +161,54 @@ public class MainActivity extends Activity {
         if (target == null) {
             status.setText("Scan first (within the last minute). The remembered name and address must match a device in this session. If its address changed, confirm the collar again."); return;
         }
+        if (compare != null) {
+            confirmSnapshot(target, compare);
+            return;
+        }
         new AlertDialog.Builder(this).setTitle(reading ? "Run six read-only tests?" : "Inspect collar services?")
             .setMessage(reading ? target.title() + "\nRead only the six allowlisted unknown values, one at a time. Stop on any error. Keep collar off-dog and fence settings unchanged. Raw values may contain private identifiers; review before sharing. Cancel any Android pairing prompt. This has not been validated on your collar." : target.title() + "\nThis briefly connects and lists service metadata, then disconnects. No values, commands, pairing or subscriptions are requested. Keep the collar off the dog; fence settings stay unchanged. Cancel any unexpected pairing prompt. Stop if collar behavior changes.")
             .setNegativeButton("Cancel", null)
-            .setPositiveButton(reading ? "Run read test" : "Inspect services", (d, w) -> startProbe(target, reading)).show();
+            .setPositiveButton(reading ? "Run read test" : "Inspect services", (d, w) -> startProbe(target, reading, null)).show();
     }
-    private void startProbe(Evidence target, boolean reading) {
+    private void confirmSnapshot(Evidence target, boolean compare) {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(40, 16, 40, 16);
+        text(form, target.title(), 16);
+        EditText percent = new EditText(this);
+        Spinner fence = new Spinner(this);
+        if (compare) {
+            text(form, "Enter what the official app just showed. Leave fence Unknown if unsure. Never change it for a test.", 16);
+            percent.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+            percent.setHint("Battery % (0–100)");
+            form.addView(percent);
+            text(form, "Fence in SpotOn", 16);
+            fence.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"Unknown", "Active", "Inactive"}));
+            form.addView(fence);
+            text(form, "Reads up to four undocumented fields. Matches can be coincidental. No raw field data in the snapshot.", 16);
+        } else {
+            text(form, "Only reads standard Battery Level if available. No custom reads.", 16);
+        }
+        text(form, "Off dog only. SpotOn has not confirmed that third-party reads are safe for containment. Cancel any pairing prompt and stop if behavior changes.", 16);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(form);
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(compare ? "Compare with SpotOn" : "Standard battery")
+            .setView(scroll).setNegativeButton("Cancel", null).setPositiveButton("Read once", null).show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            StatusCheck check;
+            try {
+                check = compare ? new StatusCheck(Integer.parseInt(percent.getText().toString()),
+                    fence.getSelectedItem().toString()) : new StatusCheck();
+            } catch (IllegalArgumentException exc) {
+                percent.setError("Enter a whole percentage from 0 to 100.");
+                return;
+            }
+            dialog.dismiss();
+            startProbe(target, false, check);
+        });
+    }
+    private void startProbe(Evidence target, boolean reading, StatusCheck check) {
         if (probing || scanning || !acknowledgement.isChecked() || !permitted() || !isRemembered(target)) return;
         if (SystemClock.elapsedRealtime() - target.lastSeenElapsed > 60000) {
             status.setText("Observation expired. Scan again before connecting."); return;
@@ -171,6 +219,7 @@ public class MainActivity extends Activity {
             BluetoothAdapter adapter = manager == null ? null : manager.getAdapter();
             if (adapter == null || !adapter.isEnabled()) { status.setText("Bluetooth is unavailable."); return; }
             GattInventory transport = new GattInventory(this, adapter.getRemoteDevice(target.address), probeHandler);
+            snapshot = null;
             completedScan = ReportText.session(observations.values(), phase);
             reportTime = timestamp(); collarEvidence = target.summary();
             connectionState = "Connecting for explicit test"; movement.setEnabled(false);
@@ -182,15 +231,16 @@ public class MainActivity extends Activity {
                 connectionState = "Disconnected — test finished at " + timestamp(); movement.setEnabled(true);
                 probing = false; probeHandler.removeCallbacksAndMessages(null);
                 serviceReport = "Service inspection target: " + targetTitle + "\n" + target.summary() + "\n" + outcome;
+                if (check != null) snapshot = outcome + "\nCaptured: " + reportTime;
                 observations.clear(); phase = 0;
                 scan.setText(movement.isChecked() ? "Scan near position · 15 seconds" : "Find my collar · 15 seconds"); scan.setEnabled(true);
                 readValues.setEnabled(true); remember.setEnabled(true); inspect.setEnabled(true); forget.setEnabled(true);
                 setExportEnabled(true); share.setEnabled(false);
                 status.setText(outcome + "\nCopy collar report to share the result. Scan again before another connection attempt.");
                 results.setText(serviceReport);
-            }, reading);
-            status.setText(reading ? "Reading up to six unknown values. Maximum 50 seconds total; 5 seconds per read. Stop and clear cancels." : "Connecting for service metadata only. Maximum 20 seconds. Stop and clear cancels.");
-            probeHandler.postDelayed(() -> cancelProbe("Connection/test reached its time limit."), reading ? 50000 : 20000);
+            }, reading, check);
+            status.setText(check != null ? "Reading once. Stop and clear cancels." : reading ? "Reading up to six unknown values. Maximum 50 seconds total; 5 seconds per read. Stop and clear cancels." : "Connecting for service metadata only. Maximum 20 seconds. Stop and clear cancels.");
+            probeHandler.postDelayed(() -> cancelProbe("Connection/test reached its time limit."), reading || check != null ? 50000 : 20000);
             probe.start();
         } catch (RuntimeException error) {
             cancelProbe("Bluetooth permission or connection unavailable.");
@@ -211,6 +261,8 @@ public class MainActivity extends Activity {
         if (movementMode && phase > 2) return;
         if (!acknowledgement.isChecked()) { status.setText("Confirm the off-dog setup before scanning."); return; }
         if (!movementMode) { observations.clear(); phase = 0; }
+        snapshot = null;
+        connectionState = "Disconnected — no test this scan";
         completedScan = ""; serviceReport = "No service discovery attempted for this scan.";
         collarEvidence = "No remembered collar observed in this scan."; reportTime = timestamp();
         if (!permitted()) { requestPermissions(PERMISSIONS, 1); return; }
@@ -254,7 +306,7 @@ public class MainActivity extends Activity {
                 if (!movementMode) {
                     scan.setEnabled(true); scan.setText("Find my collar · 15 seconds");
                     boolean found = observations.values().stream().anyMatch(this::isRemembered);
-                    status.setText(found ? "Your remembered collar was seen nearby. This is not a connection. You can inspect services or run the read test."
+                    status.setText(found ? "Your remembered collar was seen nearby. This is not a connection. Tap Compare battery & fence within one minute."
                         : "Scan complete. Tap Remember my collar to choose it by name. No connection was attempted.");
                 } else if (phase < 3) {
                     status.setText(STEPS[phase]);
@@ -349,7 +401,7 @@ public class MainActivity extends Activity {
         int pad = (int)(16 * getResources().getDisplayMetrics().density);
         content.setPadding(pad,pad,pad,pad);
         container.addView(content);
-        text(content, "Report includes names, addresses, advertising data and any unknown raw read values. Review for private information before sharing. Nothing is uploaded automatically.", 16);
+        text(content, report.equals(snapshot) ? "Snapshot only. Review the reference and test results before sharing." : "Report includes names, addresses, advertising data and any unknown raw read values. Review for private information before sharing. Nothing is uploaded automatically.", 16);
         TextView body = text(content, report, 15);
         body.setTextIsSelectable(true);
         String title = action.equals("copy") ? "Copy report" : action.equals("save") ? "Save report" : "Share report";
@@ -423,6 +475,7 @@ public class MainActivity extends Activity {
     }
     private void reset() {
         cancelProbe("Stopped by owner."); stop(); observations.clear(); phase = 0; pendingSave = null;
+        snapshot = null;
         serviceReport = "No service discovery attempted."; completedScan = "";
         scan.setEnabled(true); scan.setText(movement.isChecked() ? "Scan near position · 15 seconds" : "Find my collar · 15 seconds");
         acknowledgement.setChecked(false); share.setEnabled(false);
