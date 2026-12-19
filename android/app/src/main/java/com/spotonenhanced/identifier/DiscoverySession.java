@@ -1,6 +1,6 @@
 package com.spotonenhanced.identifier;
 
-/** One bounded foreground connection, optional six-read allowlist. No app retries. */
+/** One bounded foreground connection, one explicit read plan. No app retries. */
 public final class DiscoverySession {
     public interface Listener { void connected(); void disconnected(int status); void discovered(int status); }
     public interface ReadResult { void complete(int status, byte[] value); }
@@ -15,26 +15,37 @@ public final class DiscoverySession {
     private final Transport transport;
     private final Result result;
     private final boolean readValues;
+    private final StatusCheck check;
+    private final java.util.List<String> ids;
     private int readIndex;
     private final StringBuilder values = new StringBuilder();
     private int state = 0; // idle, connecting, discovering, finished
     public DiscoverySession(Transport transport, Result result) { this(transport, result, false); }
     public DiscoverySession(Transport transport, Result result, boolean readValues) {
-        this.transport = transport; this.result = result; this.readValues = readValues;
+        this(transport, result, readValues, null);
+    }
+    DiscoverySession(Transport transport, Result result, boolean readValues, StatusCheck check) {
+        this.check = check;
+        this.ids = check == null ? ReadPolicy.IDS : check.ids;
+        this.transport = transport; this.result = result; this.readValues = readValues || check != null;
     }
     private void nextRead() {
         if (state != 4) return;
-        if (readIndex == ReadPolicy.IDS.size()) { finish("Six reads completed. Values are UNKNOWN, not decoded telemetry."); return; }
+        if (readIndex == ids.size()) { finish(check != null ? "Test complete." : "Six reads completed. Values are UNKNOWN, not decoded telemetry."); return; }
         final int expected = readIndex;
-        String id = ReadPolicy.IDS.get(expected);
+        String id = ids.get(expected);
         try {
             if (!transport.read(id, (status, value) -> {
                 if (state != 4 || readIndex != expected) return;
                 if (status != 0) { finish("Read stopped at " + id + ". Android/local status: " + status + ". Authentication/access errors are not bypassed."); return; }
-                if (value == null || value.length > 512) { finish("Read stopped: missing or oversized value."); return; }
-                values.append(id).append(" UNKNOWN; bytes=").append(value.length)
+                if (value == null || value.length == 0 || value.length > 512) { finish("Read stopped: missing or oversized value."); return; }
+                if (check != null) {
+                    values.append(check.describe(id, value)).append('\n');
+                } else {
+                    values.append(id).append(" UNKNOWN; bytes=").append(value.length)
                     .append("; hex=").append(Evidence.hex(value)).append('\n');
-                values.append(DeviceInfo.describe(id, value)).append('\n');
+                    values.append(DeviceInfo.describe(id, value)).append('\n');
+                }
                 readIndex++;
                 nextRead();
             })) finish("Read not started: missing, ambiguous or changed read-only characteristic, or Android rejected the operation: " + id);
@@ -52,7 +63,7 @@ public final class DiscoverySession {
                     catch (RuntimeException e) { finish("Discovery denied or Bluetooth unavailable."); }
                 }
                 public void disconnected(int status) {
-                    if (state == 1 || state == 2 || state == 4) finish("Connection ended before discovery completed. Android status: " + status);
+                    if (state == 1 || state == 2 || state == 4) finish("Connection ended before test completed. Android status: " + status);
                 }
                 public void discovered(int status) {
                     if (state != 2) return;
@@ -68,7 +79,7 @@ public final class DiscoverySession {
         if (state == 3) return;
         state = 3;
         try { transport.close(); } catch (RuntimeException ignored) { }
-        result.complete((readValues ? "READ TEST: " + readIndex + "/6 values read. Meaning UNKNOWN.\n" + values : "") + text
+        result.complete((check != null ? check.header() + readIndex + "/" + ids.size() + " read.\n" + values : readValues ? "READ TEST: " + readIndex + "/6 values read. Meaning UNKNOWN.\n" + values : "") + text
             + (readValues ? "\nConnection closed. No writes, subscriptions or explicit pairing requests." : "\nConnection closed. No characteristic values read, writes, subscriptions or pairing requested."));
     }
 }

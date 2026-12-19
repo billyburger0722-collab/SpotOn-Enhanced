@@ -75,11 +75,13 @@ public final class GattInventory implements DiscoverySession.Transport {
         if (result != null) result.complete(status, bytes);
     }
     public boolean read(String id, DiscoverySession.ReadResult result) {
-        if (closed || gatt == null || pending != null || !ReadPolicy.IDS.contains(id)) return false;
+        if (closed || gatt == null || pending != null) return false;
+        String serviceId = ReadPolicy.IDS.contains(id) ? ReadPolicy.SERVICE : StatusCheck.service(id);
+        if (serviceId == null) return false;
         if (device.getBondState() == BluetoothDevice.BOND_BONDING) return false;
         BluetoothGattService service = null;
         for (BluetoothGattService candidate : gatt.getServices()) {
-            if (candidate.getUuid().toString().equals(ReadPolicy.SERVICE)) {
+            if (candidate.getUuid().toString().equals(serviceId)) {
                 if (service != null) return false;
                 service = candidate;
             }
@@ -92,7 +94,9 @@ public final class GattInventory implements DiscoverySession.Transport {
                 characteristic = candidate;
             }
         }
-        if (characteristic == null || !ReadPolicy.allowed(service.getUuid().toString(), id, characteristic.getProperties())) return false;
+        if (characteristic == null || service.getType() != BluetoothGattService.SERVICE_TYPE_PRIMARY) return false;
+        int flags = characteristic.getProperties();
+        if (!ReadPolicy.allowed(serviceId, id, flags) && !StatusCheck.allowed(serviceId, id, flags)) return false;
         pending = characteristic; readCallback = result;
         readTimeout = () -> deliverRead(-2, null);
         handler.postDelayed(readTimeout, 5000);
